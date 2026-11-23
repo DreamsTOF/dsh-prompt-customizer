@@ -58,6 +58,8 @@ import {
   findStoredGlobalMcpServer,
   globalMcpsRoot,
   readGlobalMcpStore,
+  readGlobalMcpMeta,
+  setGlobalMcpDisabledIntent,
   removeStoredGlobalMcpServer,
   replaceStoredGlobalMcpServerConfig,
   setStoredGlobalMcpServerDisabled,
@@ -649,13 +651,33 @@ async function togglePatchEntry(ctx: PluginContext, serverName: string, disabled
   // 宿主配置行优先：status 也先列它；同名时绝不能去改隐藏的 ledger 行。
   const row = editableRowOf(ctx, serverName)
   if (row !== undefined) {
-    const entry = row.entry as { update?: (options: Record<string, unknown>) => Promise<void> }
+    const entry = row.entry as {
+      update?: (options: Record<string, unknown>) => Promise<void>
+      options?: { disabled?: unknown }
+    }
+    const previous = entry?.options?.disabled === true
     try {
       if (typeof entry?.update === 'function') await entry.update({ disabled })
       else if (typeof loader?.update === 'function') await loader.update(row.entryId, { disabled })
       else return { ok: false, error: 'loader unavailable' }
     } catch (error) {
       return { ok: false, error: `write failed: ${error instanceof Error ? error.message : String(error)}` }
+    }
+    // ADR-0008 附属：**账本是禁用意图的唯一真源**。
+    // 宿主配置行只活在 Loader 内存里（root tree 的 commit 是 no-op），重启即丢；
+    // 不写账本的话，用户关掉的 MCP 下次启动又会被默认启用 —— 这正是本 bug 的根因。
+    // 无论该 server 来自宿主配置行还是插件账本行，意图一律落账本。
+    try {
+      // 用「只写意图」的入口：宿主配置行的 server 并不在账本实体里，
+      // 但用户关掉它以后意图必须被记住，否则重启后又被默认启用。
+      setGlobalMcpDisabledIntent(serverName, disabled)
+    } catch (error) {
+      // 落盘失败：回滚内存状态，绝不出现「本次生效、下次变回去」的静默漂移。
+      try {
+        if (typeof entry?.update === 'function') await entry.update({ disabled: previous })
+        else if (typeof loader?.update === 'function') await loader.update(row.entryId, { disabled: previous })
+      } catch { /* 原状态恢复失败时保留错误 */ }
+      return { ok: false, error: `persist failed: ${error instanceof Error ? error.message : String(error)}` }
     }
     return { ok: true, entryId: row.entryId, disabled, reload: 'live', manualRefreshRequired: managerOf(ctx) === undefined }
   }
@@ -817,10 +839,30 @@ async function hydrateGlobalMcpServers(ctx: PluginContext): Promise<string[]> {
   }
   const loader = loaderOf(ctx)
   if (typeof loader?.create !== 'function' || loader.store === undefined) return []
+  // 账本里的禁用意图集合：无论该 server 是否另有宿主配置行，重启后都要生效。
+  const ledgerDisabled = new Set(readGlobalMcpMeta().disabled)
   const configServerNames = new Set(editableMcpRows(ctx).map((row) => row.serverName))
   const created: string[] = []
   for (const row of readGlobalMcpStore(profileName).servers) {
     const serverName = String(row.config.serverName ?? '')
+    // ADR-0008 附属：**账本是禁用意图的唯一真源**。
+    // 该 server 若同时以宿主配置行存在（cordis.patch.yml / 预设自带），旧实现直接
+    // `continue` 掉（shadow drop），于是配置行的默认「启用」盖过账本里的「关掉」，
+    // 重启后用户关过的 MCP 又被启用 —— 这正是本 bug 的第二处根因。
+    // 这里不再静默丢弃：账本说要关，就把同名配置行的 disabled 也落下去。
+    if (serverName !== '' && ledgerDisabled.has(serverName)) {
+      const configRow = editableRowOf(ctx, serverName)
+      const configEntry = configRow?.entry as { update?: (options: Record<string, unknown>) => Promise<void> } | undefined
+      const alreadyDisabled = (configEntry as { options?: { disabled?: unknown } } | undefined)?.options?.disabled === true
+      if (!alreadyDisabled && typeof configEntry?.update === 'function') {
+        try {
+          await configEntry.update({ disabled: true })
+          ctx.logger?.info?.(`[dsh-prompt-customizer] restored disable intent for MCP "${serverName}"`)
+        } catch (error) {
+          ctx.logger?.warn?.(`[dsh-prompt-customizer] restore disable intent failed for "${serverName}": ${error instanceof Error ? error.message : String(error)}`)
+        }
+      }
+    }
     if (serverName === '' || configServerNames.has(serverName)) continue
     if (Object.hasOwn(loader.store, row.id)) continue
     try {

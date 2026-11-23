@@ -116,7 +116,15 @@ function collectMcpFiles(dir: string, out: string[]): void {
   }
 }
 
-function readMeta(): GlobalMcpMeta {
+/**
+ * 读「禁用意图」元数据（ADR-0008 附属：账本是禁用意图的**唯一真源**）。
+ *
+ * 面板的全局启停一律落在这里：无论该 server 来自宿主配置行还是插件账本行，
+ * 重启后 `hydrateGlobalMcpServers` 都以这份意图为准。
+ *
+ * @returns 只含合法 serverName 的禁用集合。
+ */
+export function readGlobalMcpMeta(): GlobalMcpMeta {
   const file = globalMcpMetaFile()
   try {
     const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown
@@ -284,7 +292,7 @@ function migrateLegacySqlite(profileName: string): void {
   if (legacy === undefined) return
   const old = normalizeGlobalMcpStore(legacy)
   const existing = new Set(fileRows().map(({ row }) => String(row.config.serverName ?? '')))
-  const disabled = new Set(readMeta().disabled)
+  const disabled = new Set(readGlobalMcpMeta().disabled)
   for (const row of old.servers) {
     const serverName = String(row.config.serverName ?? '')
     if (serverName === '' || existing.has(serverName)) continue
@@ -307,7 +315,7 @@ function migrateLegacySqlite(profileName: string): void {
 export function readGlobalMcpStore(profileName: string): GlobalMcpStore {
   try {
     migrateLegacySqlite(profileName)
-    const disabled = new Set(readMeta().disabled)
+    const disabled = new Set(readGlobalMcpMeta().disabled)
     const servers: StoredGlobalMcpServer[] = []
     const seen = new Set<string>()
     for (const { row, file, owned } of fileRows()) {
@@ -380,7 +388,7 @@ export function upsertStoredGlobalMcpServer(profileName: string, row: StoredGlob
     throw new Error(`global MCP ledger exceeds ${MAX_GLOBAL_MCP_SERVERS} entries`)
   }
   writeCanonical({ ...row, file: globalMcpServerFile(serverName), owned: true })
-  const disabled = new Set(readMeta().disabled)
+  const disabled = new Set(readGlobalMcpMeta().disabled)
   if (row.disabled) disabled.add(serverName)
   else disabled.delete(serverName)
   writeMeta(disabled)
@@ -394,10 +402,36 @@ export function removeStoredGlobalMcpServer(profileName: string, serverName: str
     throw new Error(`global MCP "${serverName}" is defined by a legacy mcps file and is read-only: ${String(row.file ?? '')}`)
   }
   removeCanonical(serverName)
-  const disabled = new Set(readMeta().disabled)
+  const disabled = new Set(readGlobalMcpMeta().disabled)
   disabled.delete(serverName)
   writeMeta(disabled)
   return readGlobalMcpStore(profileName)
+}
+
+/**
+ * 只写「禁用意图」，不要求该 server 在账本里已存在（ADR-0008 附属）。
+ *
+ * 与 `setStoredGlobalMcpServerDisabled` 的区别：那个是「改账本里已有行的状态」，
+ * 这个只落意图。宿主配置行（cordis.patch.yml / 预设里自带）的 MCP 并不在账本里，
+ * 但用户关掉它以后，**意图必须被记住**，否则重启后又被默认启用。
+ *
+ * 元数据文件是本插件独占的（`.dsh-prompt-customizer.json`），给它写意图不会
+ * 与宿主的配置读写冲突。
+ *
+ * @param serverName - MCP server 名（调用方保证已校验）。
+ * @param disabled - true = 用户要求关闭。
+ */
+export function setGlobalMcpDisabledIntent(serverName: string, disabled: boolean): void {
+  if (!isServerName(serverName)) throw new Error(`invalid MCP serverName: ${serverName}`)
+  const names = new Set(readGlobalMcpMeta().disabled)
+  if (disabled) names.add(serverName)
+  else names.delete(serverName)
+  writeMeta(names)
+}
+
+/** 读某 server 的禁用意图（不存在 = false）。 */
+export function globalMcpDisabledIntent(serverName: string): boolean {
+  return readGlobalMcpMeta().disabled.includes(serverName)
 }
 
 /** 持久化启停意图。 */
@@ -405,7 +439,7 @@ export function setStoredGlobalMcpServerDisabled(profileName: string, serverName
   const row = findStoredGlobalMcpServer(profileName, serverName)
   if (row === undefined) throw new Error(`no global MCP server named "${serverName}"`)
   if (row.owned === false) throw new Error(`global MCP "${serverName}" is defined by a legacy mcps file and is read-only: ${String(row.file ?? '')}`)
-  const names = new Set(readMeta().disabled)
+  const names = new Set(readGlobalMcpMeta().disabled)
   if (disabled) names.add(serverName)
   else names.delete(serverName)
   writeMeta(names)

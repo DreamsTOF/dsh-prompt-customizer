@@ -120,13 +120,18 @@ test('③ 右栏与 /session 的可见工具集同源（都来自 agent scope）
   )
 })
 
-test('④ PTC 塌缩（assemble().tools 只剩 run_code）时右栏仍用 schemas(agent) 全集', async (t) => {
+test('④ PTC 塌缩时显示集合 == 注入集合（都是 run_code）', async (t) => {
   const h = harness(t, { ptcCollapse: true })
   const preview = await h.request('preview?scope=standard&phase=active')
   assert.equal(preview.status, 200)
+  // ADR-0008 D1/D6：PTC 下执行器只交出 run_code，右栏「模型可见」必须收敛到同一个形态。
+  // 旧实现把塌缩前的完整目录当成「模型可见」显示，那正是「显示 != 注入」的病根。
   const names = preview.body.tools.map((tool) => tool.name)
-  assert.ok(names.includes('apply_patch'), '不能被 PTC 的 run_code 视图吞掉 agent 作用域工具')
-  assert.deepEqual(names.sort(), ['apply_patch', 'edit', 'read', 'undo_last_edit', 'write'])
+  assert.deepEqual(names, ['run_code'], 'PTC 下右栏必须收敛为唯一的传输工具')
+  assert.equal(preview.body.truth?.ptcCollapsed, true, '必须标记 PTC 折叠')
+  // 被折叠的工具仍可在左栏主列表里反选（describe 剪枝能真实改变 SDK 绑定）。
+  const catalog = preview.body.catalogTools ?? preview.body.baseTools ?? []
+  assert.ok(catalog.some((tool) => tool.name === 'apply_patch'), '折叠不应让工具从主列表消失')
 })
 
 test('⑤ 纯新增的 agent 工具（无继承层同名定义）不伪造同名遮蔽，仍是 locked-agent', async (t) => {

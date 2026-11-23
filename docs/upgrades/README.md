@@ -4,12 +4,22 @@
 
 ## 当前兼容版本
 
-- 插件 **2.2.0** 对齐 **DSH 0.2.2-rc.1**（`peerDependencies` / `engines.dsh` 为 `^0.2.2-rc.1`）；只扩展本插件自己的提示词枚举与工具探测，未改动宿主 API 依赖。
+- 插件 **2.3.0** 对齐 **DSH 0.2.2-rc.1**（`peerDependencies` / `engines.dsh` 为 `^0.2.2-rc.1`）；只扩展本插件自己的提示词枚举与工具探测，未改动宿主 API 依赖。
 - 历史起点：**2.0.0** 起对齐该宿主版本。
 - 0.2.2-rc.1 的完整适配记录见 [dsh-0.2.2-rc1.md](dsh-0.2.2-rc1.md)。
 - 更早的 0.2.1-rc.2 适配记录见 [rc2-migration.md](rc2-migration.md)。
 
 ## 版本历史
+
+## 2.3.0：显示真值 = 注入真值（工具域）+ MCP 禁用意图持久化
+
+- **显示集合 = 注入集合**：显示路径的 `toolSchemasOf(..., mergeGlobal=true)` 改为 `false`。原先显示 = `schemas(agent) ∪ schemas(global)`，注入 = `executor.describe(definitions(agent, toolSet)).schemas`，两者从未被比对过 —— 已 `restrict` 掉的工具会被 global 那份并回显示。`registryTotal` / `registryTools` 同步同口径。**面板工具数会变少，这是修正。**
+- **PTC 折叠**：显示集合收敛为唯一传输工具 `run_code`，不再把塌缩前目录当成「模型可见」；被折叠工具仍可反选（闸二能真实改变 SDK 绑定）。
+- **新增闸二「describe 剪枝」**：宿主 `tools.restrict()` 只作用于继承的全局层（`view()` 对 agent 自注册的 `own.tools` 无条件放行），agent 作用域注册的工具（dsh-ops / MCP 等）关不掉。现在在 `systemPrompt.assemble` 包装里按同一份阶段 `exclude` 剪切 `describe()` 产出的 `schemas`（新增 `tool-prune.js`），与注册作用域无关。`tools/pre-execute` 保留为执行期拦截。`run_code` 永不剪。
+- **MCP 全局关闭跨重启保留**：两处根因已修 —— ① `togglePatchEntry` 命中宿主配置行时直接 return、**从不写账本**（意图只活在 Loader 内存，重启即丢），现改为无论行来自哪里意图一律落账本（新增 `setGlobalMcpDisabledIntent`，落盘失败回滚）；② `hydrateGlobalMcpServers` 的 shadow drop 会让配置行默认「启用」盖过账本「关掉」，现改为账本意图盖回同名配置行。
+- **工具定义与提示词段互不相干**：关工具只动 `tools.exclude`，不碰 `tool:<name>` / `tool:<group>` 段；关段也不碰工具。
+- 用例：新增 `display-equals-injection.test.mjs`（四条不变式）与 `mcp-disable-persists.test.mjs`；调整两条原本断言旧缺陷的旧用例；全量 211/211 通过。
+- 详见 [2.3.0-display-equals-injection.md](2.3.0-display-equals-injection.md) 与 [ADR-0008](../adr/0008-display-equals-injection.md)。
 
 ## 2.2.0：面板 = 请求真值（生效视图同源）
 

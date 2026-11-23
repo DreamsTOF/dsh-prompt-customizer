@@ -104,9 +104,12 @@ test('预设预览（工具侧）：右栏工具目录来自同预设活动 agen
   const res = await h.request('preview?scope=standard&phase=active')
   assert.equal(res.statusCode, 200)
   assert.equal(res.body.source, 'preset')
-  // 2.1.2：右栏 = agent scope 注册视图（含继承层 + agent 新增），与真实会话同源。
+  // ADR-0008 D1：右栏「模型可见」= 注入真值 = schemas(agent)（已含宿主 restrict 的收窄结果）。
+  // edit / write / mcp__demo__query 在 agent 作用域已被 restrict 掉，注入里没有它们，
+  // 因此不得出现在右栏；它们仍在 baseTools（只读池）里以 maskedByPlugin 出现，
+  // 由面板说明「外部决定、只读」——旧实现靠合并 schemas(global) 把它们并回来，正是病根。
   assert.deepEqual(res.body.tools.map(tool => tool.name).sort(),
-    ['edit', 'mcp__demo__query', 'read', 'undo_last_edit', 'write'])
+    ['read', 'undo_last_edit'])
   assert.ok(res.body.tools.some(tool => tool.name === 'undo_last_edit'), 'agent 作用域新增工具必须出现在右栏')
   const byName = new Map(res.body.baseTools.map(tool => [tool.name, tool]))
   // baseTools 已改为 agent 真值（ADR-0006）：agent 新增工具进主列表，被 restrict
@@ -114,7 +117,9 @@ test('预设预览（工具侧）：右栏工具目录来自同预设活动 agen
   assert.equal(byName.get('undo_last_edit')?.state, 'locked-agent')
   assert.equal(byName.get('write')?.maskedByPlugin, true)
   assert.equal(byName.get('edit')?.maskedByPlugin, true)
-  assert.equal(res.body.registryTotal, 5)
+  // D1 同时约束 registryTotal / registryTools：口径也是 schemas(agent)，不再并入 global。
+  assert.equal(res.body.registryTotal, 2, '注册表读数必须与注入真值同源')
+  assert.deepEqual(res.body.registryTools.slice().sort(), ['read', 'undo_last_edit'])
 })
 
 test('预设预览：本插件自己的 MCP 遮蔽会计入可见性与标记', async (t) => {

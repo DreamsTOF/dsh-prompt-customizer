@@ -90,6 +90,49 @@ function matchesAny(entries, candidate) {
 }
 
 /**
+ * ADR-0008 D2 闸二：按「当前阶段 exclude」剪掉装配里的工具 schemas。
+ *
+ * 装配对象的工具声明有两种形态，两种都要剪：
+ *  - `schemas`（宿主 tools 提供者 describe() 的产物，真实请求走这里）；
+ *  - `tools`（旧形态 / 部分装配路径）。
+ *
+ * `knownNames` 不动：它用于宿主 prompt-order 校验，且不进入模型可见函数表。
+ *
+ * @returns 剪过的对象；没剪到任何东西时返回原对象（避免无谓复制）。
+ */
+function dropExcludedToolSchemas(ctx, presentation, targetInfo, context, matchesAnyFn, sourceForToolFn, pickToolsFilterFn) {
+  if (presentation === null || typeof presentation !== 'object') return presentation
+  const { cfg, status, presetId, presetScopeKey } = targetInfo
+  const exclude = pickToolsFilterFn(cfg.tools, status).exclude ?? []
+  if (!Array.isArray(exclude) || exclude.length === 0) return presentation
+  const sourceOptions = {
+    role: context?.agent !== undefined ? 'agent' : 'preset',
+    presetId,
+    agent: context?.agent,
+    presetScopeKey,
+  }
+  const keep = (tool) => {
+    const name = String(tool?.name ?? '')
+    if (name === '') return true
+    // PTC 传输名是保留名，永不剪（宿主 restrict / register 都拒绝命名它）。
+    if (name === 'run_code') return true
+    return !matchesAnyFn(exclude, { name, source: sourceForToolFn(ctx, name, sourceOptions) })
+  }
+  let changed = false
+  const patch = { ...presentation }
+  for (const field of ['schemas', 'tools']) {
+    const list = presentation[field]
+    if (!Array.isArray(list)) continue
+    const kept = list.filter(keep)
+    if (kept.length !== list.length) {
+      patch[field] = kept
+      changed = true
+    }
+  }
+  return changed ? patch : presentation
+}
+
+/**
  * 段级屏蔽联动同名同源的运行时上下文：段与上下文是同一逻辑贡献的两面，
  * 屏蔽段时其值面不应单独留在请求里。来源不同（同名不同源）不联动。
  */
@@ -645,7 +688,19 @@ export function apply(ctx, entry = {}) {
       // 名字删掉即可真正隐藏（含 agent 作用域工具）。诊断 / 预览的 base 调用不过滤，
       // 保证左栏能看到完整基座。
       let withTools = result
-      if (targetInfo !== undefined && context?.promptCustomizerBase !== true && Array.isArray(result.tools)) {
+      // ADR-0008 D2 闸二（describe 剪枝）：0.2.2 起 PromptPresentation 不再携带 tools，
+      // 工具声明由 executor.describe() 经 systemPrompt.tools() 提供者在装配链里产出，
+      // 所以 result.tools 通常缺席，下面那段过滤碰不到真正的模型可见工具。
+      // 真正能删签名的地方是 provider 的输出：那里对 agent 自注册的工具（restrict 管不到）同样有效。
+      // 这里按同一份「当前阶段 exclude」名单剪 schemas。
+      if (targetInfo !== undefined && context?.promptCustomizerBase !== true) {
+        try {
+          const pruned = dropExcludedToolSchemas(ctx, result, targetInfo, context, matchesAny, sourceForTool, pickToolsFilter)
+          if (pruned !== result) withTools = pruned
+        } catch { /* 解析失败不拦本次装配 */ }
+      }
+      if (withTools !== result) { /* 已在上面剪过 schemas：跳过下面的 tools 过滤以免重复 */ }
+      if (targetInfo !== undefined && context?.promptCustomizerBase !== true && Array.isArray(result.tools) && withTools === result) {
         try {
           const { cfg, status, presetId, presetScopeKey } = targetInfo
           const exclude = pickToolsFilter(cfg.tools, status).exclude ?? []
@@ -2006,7 +2061,10 @@ async function buildPreview(ctx, rawConfig, target, phase, _catalog, patch, patc
   const visibleFinalTools = livePromptAgent === undefined
     ? finalTools
     : (() => {
-        const schemas = toolSchemasOf(ctx, livePromptAgent, true)
+  // ADR-0008 D1：显示集合必须由「注入所用的同一次调用」派生，不得并入 schemas(global)。
+  // mergeGlobal=true 会把 agent 已 restrict 掉的全局工具并回显示（ADR-0008 背景缺陷 #1）：
+  // 宿主 view() 里 inherited 层逐层 admits 之后剩下的才是真值，global 那份未收窄。
+        const schemas = toolSchemasOf(ctx, livePromptAgent, false)
         if (schemas.length > 0) return schemas
         const live = Array.isArray(previewSource.tools) ? previewSource.tools : []
         return live.length > 0 ? live : finalTools
@@ -2158,7 +2216,21 @@ async function buildPreview(ctx, rawConfig, target, phase, _catalog, patch, patc
     // 该阶段最终可见的工具目录：与真实会话同源（agent scope 注册视图，2.1.2），
     // 去掉本插件阶段 exclude 与 MCP 遮蔽；提示词正文亦来自同一份真实装配（ADR-0005 D3）。
     // 无活动 agent 时回落到预设装配 / 注册表过滤结果。
-    tools: (visibleFinalTools.length > 0
+    // ADR-0008 D1/D6：显示集合 = 注入集合。PTC 折叠下执行器只交出 run_code，
+    // 因此这里也必须收敛成同一个形态 —— 绝不把塌缩前的目录当成「模型可见」。
+    tools: ptcCollapsed
+      ? (() => {
+          const transportName = "run_code"
+          const existing = (visibleFinalTools.length > 0 ? visibleFinalTools : baseTools)
+            .find(tool => String(tool?.name ?? "") === transportName)
+          return [{
+            name: transportName,
+            description: typeof existing?.description === "string" ? existing.description : "",
+            ...(toolSourceByName.get(transportName) === undefined ? {} : { source: toolSourceByName.get(transportName) }),
+            ...(promptSectionsByName.has(transportName) ? { promptSections: promptSectionsByName.get(transportName) } : {}),
+          }]
+        })()
+      : (visibleFinalTools.length > 0
       ? visibleFinalTools
           .filter(tool => !toolExcluded(tool)
             && !baseTools.some(row => row.name === tool.name && row.maskedByOwnPlugin === true))
