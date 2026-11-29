@@ -3,24 +3,23 @@
  *
  * 官方语义（docs/subsystems/mcp.zh.md、packages/mcp/mcp-manager/README.zh.md）：
  *   - mcp-manager 只管「全局面」的服务器编队；其 volatile config.servers 是唯一登记处。
- *   - Settings 写入经 ConfigEditor 持久化到 profile cordis.patch.yml（当前 profile），
- *     Loader 更新 volatile 配置；删除条目 = 从 servers 映射移除，重启不再加载。
- *   - 继承（bundle 自带）的条目不可被移除，只能 enabled:false 停用；用户层新增的才可移除。
+ *   - Settings 写入经 ConfigEditor 持久化到 profile cordis.patch.yml（当前 profile）。
+ *   - 继承（bundle 自带）条目不可移除，只能 enabled:false；用户层新增才可移除。
  *
- * 本模块取代旧的 $DSH_HOME/mcps 自造磁盘账本：所有全局增删改/启停都走
- * ctx.settings.mutate('servers.<name>')（必要时回退 configEditor.edit）。删除 =
- * 从 servers 移除（继承项改为 enabled:false），并持久落 profile patch，重启不复活。
+ * 迁移策略（3.0.1 修正）：只在首次运行、由磁盘 marker 门控，仅迁移旧自造
+ * $DSH_HOME/mcps/**；**不再直接改写 profile patch、不再迁移静态行**——静态
+ * mcp-client 行保持原样，由面板以「外部/只读」呈现。这样避免「启动期写配置 →
+ * HMR 重挂 → 再迁移」的反复刷新/重载循环。
  */
 
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { parseDocument, isSeq, isMap } from 'yaml'
 import { optionalService } from './context-utils.ts'
 import { MCP_CLIENT_NAME } from './mcp-paste.ts'
 
 type PluginContext = any
 
-/** mcp-manager 的插件包名（bundle 行 id 通常是 'mcp-manager'）。 */
 export const MCP_MANAGER_NAME = '@deepseek-ai/dsh-mcp-manager'
 
 export interface ManagerServerEntry {
@@ -117,7 +116,6 @@ export async function writeManagerServer(ctx: PluginContext, serverName: string,
   })
 }
 
-/** mcp-paste 的 config → manager entry（transport/env/headers 等）。 */
 export function toManagerEntry(config: Record<string, unknown>, disabled = false): ManagerServerEntry {
   const out: ManagerServerEntry = {}
   const transport = config.transport === 'streamable-http' || config.url !== undefined ? 'streamable-http' : 'stdio'
@@ -156,12 +154,15 @@ export function managerEntryView(entry: ManagerServerEntry): Record<string, unkn
 
 const migrated = new WeakSet<object>()
 
-function legacyMcpsRootOf(): string {
-  const dshHome = process.env['DSH_HOME'] && process.env['DSH_HOME']!.trim() !== ''
+function dshHomeOf(): string {
+  return process.env['DSH_HOME'] && process.env['DSH_HOME']!.trim() !== ''
     ? process.env['DSH_HOME']!.trim()
     : join(process.env['USERPROFILE'] ?? process.env['HOME'] ?? '.', '.dsh')
-  return join(dshHome, 'mcps')
 }
+
+export function legacyMcpsRoot(): string { return join(dshHomeOf(), 'mcps') }
+
+function migrationMarkerPath(): string { return join(dshHomeOf(), '.dsh-prompt-customizer', 'v3-migrate.done') }
 
 function readLegacyMcpsDir(mcpsRoot: string): Record<string, Record<string, unknown>> {
   const out: Record<string, Record<string, unknown>> = {}
@@ -188,7 +189,7 @@ function readLegacyMcpsDir(mcpsRoot: string): Record<string, Record<string, unkn
   return out
 }
 
-/** 读 profile patch 里静态 mcp-client 行的 serverName 集合。 */
+/** 读 profile patch 里静态 mcp-client 行（只读展示用；本模块不再改写它）。 */
 export function readStaticMcpServersFromPatch(ctx: PluginContext): Record<string, Record<string, unknown>> {
   const out: Record<string, Record<string, unknown>> = {}
   const profile = optionalService<any>(ctx, 'profileContext')
@@ -196,7 +197,6 @@ export function readStaticMcpServersFromPatch(ctx: PluginContext): Record<string
   if (typeof patchPath !== 'string' || !existsSync(patchPath)) return out
   try {
     const doc = parseDocument(readFileSync(patchPath, 'utf8'), { customTags: [{ tag: 'tag:yaml.org,2002:js', resolve: (v: string) => v }] })
-    const root = doc.toJSON()
     const visit = (node: any): void => {
       if (node === null || typeof node !== 'object') return
       if (Array.isArray(node)) { node.forEach(visit); return }
@@ -207,7 +207,7 @@ export function readStaticMcpServersFromPatch(ctx: PluginContext): Record<string
       }
       for (const value of Object.values(node)) visit(value)
     }
-    visit(root)
+    visit(doc.toJSON())
   } catch { /* 解析失败：无静态行 */ }
   return out
 }
@@ -216,63 +216,26 @@ export function readStaticMcpServerNames(ctx: PluginContext): Set<string> {
   return new Set(Object.keys(readStaticMcpServersFromPatch(ctx)))
 }
 
-/** 从 profile patch 移除静态 mcp-client 行（insert 子行与顶层行）。 */
-export function removeStaticMcpRows(ctx: PluginContext, serverNames: Set<string>): string[] {
-  const profile = optionalService<any>(ctx, 'profileContext')
-  const patchPath = profile?.patchPath
-  if (typeof patchPath !== 'string' || !existsSync(patchPath) || serverNames.size === 0) return []
-  const text = readFileSync(patchPath, 'utf8')
-  const doc = parseDocument(text, { customTags: [{ tag: 'tag:yaml.org,2002:js', resolve: (v: string) => v }] })
-  if (!isSeq(doc.contents)) return []
-  const removed: string[] = []
-  const mcpServerOf = (item: any): string | undefined => {
-    if (!isMap(item)) return undefined
-    const name = item.get('name')
-    const cfg = item.get('config')
-    const config = typeof cfg?.toJSON === 'function' ? cfg.toJSON() : cfg
-    const sn = plain(config).serverName
-    return name === MCP_CLIENT_NAME && typeof sn === 'string' ? sn : undefined
-  }
-  const items = doc.contents.items as any[]
-  for (let i = items.length - 1; i >= 0; i -= 1) {
-    const item = items[i]
-    if (!isMap(item)) continue
-    if (item.has('insert')) {
-      const insert = item.get('insert')
-      if (isSeq(insert)) {
-        const children = insert.items as any[]
-        for (let j = children.length - 1; j >= 0; j -= 1) {
-          const sn = mcpServerOf(children[j])
-          if (sn !== undefined && serverNames.has(sn)) { children.splice(j, 1); removed.push(sn) }
-        }
-        if (children.length === 0) items.splice(i, 1)
-      }
-      continue
-    }
-    const sn = mcpServerOf(item)
-    if (sn !== undefined && serverNames.has(sn)) { items.splice(i, 1); removed.push(sn) }
-  }
-  if (removed.length === 0) return []
-  const out = String(doc)
-  const temp = patchPath + '.pc-migrate.tmp'
-  writeFileSync(temp, out, 'utf8')
-  try { renameSync(temp, patchPath) } catch { try { rmSync(temp, { force: true }) } catch { /* noop */ } throw new Error('failed to write profile patch') }
-  return removed
-}
-
 /**
- * 一次性迁移：旧 .dsh/mcps 与 profile patch 静态全局 mcp-client 行并入 manager
- * config.servers，随后删除 .dsh/mcps 与静态 insert 行。幂等（WeakSet）。
+ * 一次性迁移：**仅**把旧自造 $DSH_HOME/mcps/** 并入 manager config.servers，
+ * 随后删除旧目录。marker 先落盘，保证即便首次写入触发 HMR 重挂，也不会重复
+ * 迁移（这是 3.0.0「提示词界面反复刷新」的根因：迁移无持久门控，每次重挂都
+ * 重新写 settings → tools/change → prompt revision 轮询不断 refresh）。
+ * 不再改写 profile patch、不迁移静态行。
  */
 export async function migrateLegacyGlobalMcp(ctx: PluginContext): Promise<{ imported: string[]; removedStatic: string[] }> {
   const result = { imported: [] as string[], removedStatic: [] as string[] }
   if (migrated.has(ctx)) return result
   migrated.add(ctx)
   if (managerEntryOf(ctx) === undefined) return result
-  const { effective } = readManagerServers(ctx)
-  const mcpsRoot = legacyMcpsRootOf()
-  // 1) .dsh/mcps
+  const marker = migrationMarkerPath()
+  if (existsSync(marker)) return result
+  // 先写 marker：即使下面的写入触发 HMR 重挂，也不会重入迁移。
+  try { mkdirSync(dirname(marker), { recursive: true }); writeFileSync(marker, new Date().toISOString(), 'utf8') } catch { return result }
+  const mcpsRoot = legacyMcpsRoot()
   const legacy = readLegacyMcpsDir(mcpsRoot)
+  if (Object.keys(legacy).length === 0) return result
+  const { effective } = readManagerServers(ctx)
   for (const [name, cfg] of Object.entries(legacy)) {
     if (Object.hasOwn(effective, name)) continue
     try {
@@ -282,27 +245,6 @@ export async function migrateLegacyGlobalMcp(ctx: PluginContext): Promise<{ impo
       ctx.logger?.warn?.('[dsh-prompt-customizer] migrate legacy mcp failed for "' + name + '": ' + (e instanceof Error ? e.message : String(e)))
     }
   }
-  if (Object.keys(legacy).length > 0) {
-    try { rmSync(mcpsRoot, { recursive: true, force: true }) } catch { /* 下次再试 */ }
-  }
-  // 2) 静态 profile patch 行：导入配置并移除原行
-  const statics = readStaticMcpServersFromPatch(ctx)
-  const names = new Set(Object.keys(statics))
-  for (const [name, cfg] of Object.entries(statics)) {
-    if (Object.hasOwn(effective, name)) continue
-    try {
-      await writeManagerServer(ctx, name, toManagerEntry(cfg))
-      result.imported.push(name)
-    } catch (e) {
-      ctx.logger?.warn?.('[dsh-prompt-customizer] import static mcp failed for "' + name + '": ' + (e instanceof Error ? e.message : String(e)))
-    }
-  }
-  if (names.size > 0) {
-    try { result.removedStatic = removeStaticMcpRows(ctx, names) } catch (e) {
-      ctx.logger?.warn?.('[dsh-prompt-customizer] remove static mcp rows failed: ' + (e instanceof Error ? e.message : String(e)))
-    }
-  }
+  try { rmSync(mcpsRoot, { recursive: true, force: true }) } catch { /* 下次再试 */ }
   return result
 }
-
-export function legacyMcpsRoot(): string { return legacyMcpsRootOf() }

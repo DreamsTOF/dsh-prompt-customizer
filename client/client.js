@@ -3721,6 +3721,7 @@ function Panel({ t, onClose, level = "preset", workspace }) {
     const configReady = loadConfig();
     const seq = ++refreshSeq.current;
     const scopeKey = `${level}\0${target ?? ""}\0${level === "workspace" ? workspace ?? currentWorkspace ?? "" : ""}`;
+    const scopeChanged = scopeKeyRef.current !== scopeKey;
     scopeKeyRef.current = scopeKey;
     if (level === "preset" && target === void 0) {
       setPhases(null);
@@ -3729,8 +3730,8 @@ function Panel({ t, onClose, level = "preset", workspace }) {
     }
     const wsSel = level === "workspace" ? workspace ?? currentWorkspace ?? "" : "";
     const qs = `${target ? `?scope=${encodeURIComponent(target)}` : ""}${wsSel === "" ? "" : `${target ? "&" : "?"}workspace=${encodeURIComponent(wsSel)}`}`;
-    setPhases(null);
-    setInv(null);
+    if (scopeChanged) setPhases(null);
+    if (scopeChanged) setInv(null);
     const params = (phase2) => `${qs}${qs ? "&" : "?"}phase=${phase2}&t=${Date.now()}`;
     const failures = [];
     const grab = (phase2) => fetch(PREVIEW_URL + params(phase2)).then((r) => r.json()).then((body) => {

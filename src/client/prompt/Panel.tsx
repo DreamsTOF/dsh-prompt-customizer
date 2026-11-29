@@ -155,6 +155,7 @@ export function Panel({ t, onClose, level = 'preset', workspace }: { t: Translat
     const seq = ++refreshSeq.current
     // scope 键 = 层级 + 预设 + 工作区：响应回来时若已切换目标，整包丢弃。
     const scopeKey = `${level}\u0000${target ?? ''}\u0000${level === 'workspace' ? (workspace ?? currentWorkspace ?? '') : ''}`
+    const scopeChanged = scopeKeyRef.current !== scopeKey
     scopeKeyRef.current = scopeKey
     // 提示词/工具严格按具体预设：未选定预设前不发无 scope 请求（避免并集串台）。
     if (level === 'preset' && target === undefined) {
@@ -165,8 +166,8 @@ export function Panel({ t, onClose, level = 'preset', workspace }: { t: Translat
     const wsSel = level === 'workspace' ? (workspace ?? currentWorkspace ?? '') : ''
     const qs = `${target ? `?scope=${encodeURIComponent(target)}` : ''}${wsSel === '' ? '' : `${target ? '&' : '?'}workspace=${encodeURIComponent(wsSel)}`}`
     // 先清空三阶段再发请求：切换目标期间绝不能拿上一份装配当当前目标。
-    setPhases(null)
-    setInv(null)
+    if (scopeChanged) setPhases(null)
+    if (scopeChanged) setInv(null)
     // 三阶段与清单都读取当前模式；累计池仅供添加参考，不替代预设装配。
     const params = (phase: string): string =>
       `${qs}${qs ? '&' : '?'}phase=${phase}&t=${Date.now()}`

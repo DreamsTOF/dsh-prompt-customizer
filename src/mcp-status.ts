@@ -420,9 +420,18 @@ async function handleEdit(ctx: PluginContext, req: IncomingMessage, res: ServerR
 export async function applyMcpStatus(ctx: Context): Promise<void> {
   const pluginCtx = ctx as PluginContext
   // 一次性把旧 .dsh/mcps 与 profile patch 静态行并入 manager config.servers。
-  void migrateLegacyGlobalMcp(pluginCtx).catch((error: unknown) => {
-    pluginCtx.logger?.warn?.('[dsh-prompt-customizer] migrate global MCP failed: ' + (error instanceof Error ? error.message : String(error)))
-  })
+  // 迁移只在宿主 ready 后跑一次（marker 门控，见 mcp-global-manager）；
+  // 绝不在 apply 关键路径写配置，避免「写配置 → HMR 重挂 → 再迁移」的自激刷新。
+  const runMigrate = (): void => {
+    void migrateLegacyGlobalMcp(pluginCtx).catch((error: unknown) => {
+      pluginCtx.logger?.warn?.('[dsh-prompt-customizer] migrate global MCP failed: ' + (error instanceof Error ? error.message : String(error)))
+    })
+  }
+  try {
+    const appReady = optionalService<any>(pluginCtx, 'appReady')
+    if (typeof appReady?.onReady === 'function') appReady.onReady(runMigrate)
+    else setTimeout(runMigrate, 0)
+  } catch { setTimeout(runMigrate, 0) }
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
