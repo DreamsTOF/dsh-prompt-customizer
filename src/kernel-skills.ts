@@ -199,7 +199,7 @@ async function scanWorkspaceSkills(cwd: string, hidden: ReadonlySet<string> | un
     let entries: string[] = []
     try {
       entries = (await readdir(root.dir, { withFileTypes: true }))
-        .filter((entry) => entry.isDirectory())
+        .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
         .map((entry) => entry.name)
     } catch {
       continue
@@ -395,7 +395,8 @@ export async function kernelSkillViews(ctx: PluginContext): Promise<KernelSkillV
  * @returns 内核 `SkillSummary` 数组。
  */
 export async function kernelSkillSummaries(ctx: PluginContext): Promise<KernelSkillSummary[]> {
-  return listKernelSkills(ctx, resolveViewSession(ctx))
+  const views = await kernelSkillViews(ctx)
+  return views.map((view) => ({ name: view.name, description: view.description }))
 }
 
 /**

@@ -176,7 +176,7 @@ export function rootOfPath(path: string): SkillRoot | undefined {
 export async function skillDirsUnder(root: string): Promise<string[]> {
   try {
     const entries = await readdir(root, { withFileTypes: true })
-    return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+    return entries.filter((entry) => entry.isDirectory() || entry.isSymbolicLink()).map((entry) => entry.name)
   } catch {
     return []
   }

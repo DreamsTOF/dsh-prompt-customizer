@@ -377,7 +377,7 @@ async function skillDirByFrontmatterName(skillName: string): Promise<string | un
     let entries: string[] = []
     try {
       entries = (await readdir(root, { withFileTypes: true }))
-        .filter(entry => entry.isDirectory())
+        .filter(entry => entry.isDirectory() || entry.isSymbolicLink())
         .map(entry => entry.name)
     } catch {
       continue
@@ -411,7 +411,7 @@ async function skillNameIndex(): Promise<Map<string, string>> {
     let entries: string[] = []
     try {
       entries = (await readdir(root, { withFileTypes: true }))
-        .filter(entry => entry.isDirectory())
+        .filter(entry => entry.isDirectory() || entry.isSymbolicLink())
         .map(entry => entry.name)
     } catch {
       continue
@@ -547,7 +547,7 @@ async function status(ctx: PluginContext, workspace?: string): Promise<{ skills:
       let entries: string[] = []
       try {
         entries = (await readdir(root, { withFileTypes: true }))
-          .filter(entry => entry.isDirectory())
+          .filter(entry => entry.isDirectory() || entry.isSymbolicLink())
           .map(entry => entry.name)
       } catch {
         continue

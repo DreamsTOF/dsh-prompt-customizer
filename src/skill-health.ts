@@ -90,7 +90,7 @@ async function scanRoot(root: string, nameSet: Set<string>): Promise<{ healthy: 
   const issues: HealthIssue[] = []
   let entries = []
   try {
-    entries = (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isDirectory())
+    entries = (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
   } catch {
     return { healthy: 0, issues }
   }

@@ -68,6 +68,7 @@ function fakeCtx(workspace) {
     inject(_deps, callback) { return callback({ skills: { registerProvider: () => ({}) } }) },
     logger: { info() {}, warn() {} },
     get(name) {
+      if (name === 'skills') return skills
       if (name === 'agents') return { list: () => [agent], roots: () => [agent] }
       if (name === 'agentPresets') return agentPresets
       return undefined
@@ -76,7 +77,7 @@ function fakeCtx(workspace) {
   return ctx
 }
 
-test('skill-toggles：/status 按 workspace > preset > global 计算有效状态', async () => {
+test('skill-toggles：/status 按 preset > global 计算有效状态（已移除 workspace 层）', async () => {
   const box = mkdtempSync(join(tmpdir(), 'pc-skill-status-'))
   const workspace = join(box, 'ws')
   mkdirSync(workspace, { recursive: true })
@@ -95,19 +96,15 @@ test('skill-toggles：/status 按 workspace > preset > global 计算有效状态
     await apply(ctx)
     const route = ctx.routes.find((item) => item.path === '/api/skill-toggles')
     assert.ok(route !== undefined)
-    const status = await request(route, 'GET', `/api/skill-toggles/status?preset=p1&workspace=${encodeURIComponent(workspace)}`)
+    const status = await request(route, 'GET', `/api/skill-toggles/status?preset=p1`)
     assert.equal(status.status, 200, JSON.stringify(status.body))
-    assert.equal(status.body.skills.alpha, true, '工作区 true 覆盖全局关闭')
+    assert.equal(status.body.skills.alpha, false, '全局隐藏')
     assert.equal(status.body.skills.beta, false, '预设 false 关闭')
     assert.equal(status.body.skills.gamma, true, '未覆盖 → 全局启用')
-    assert.equal(status.body.global.skills.alpha, false, 'global 仍是关闭')
 
     const presets = await request(route, 'GET', '/api/skill-toggles/presets')
     assert.equal(presets.status, 200)
     assert.equal(presets.body.presets[0].broken, 'row failed', 'broken 必须透传')
-    const presetsWithWorkspace = await request(route, 'GET', `/api/skill-toggles/presets?workspace=${encodeURIComponent(workspace)}`)
-    assert.equal(presetsWithWorkspace.status, 200)
-    assert.equal(presetsWithWorkspace.body.skills.alpha, false, 'preset 级状态只能返回全局基底，不能被 workspace 覆盖')
   } finally {
     closeAllDbs()
     for (const [key, value] of Object.entries(saved)) {
