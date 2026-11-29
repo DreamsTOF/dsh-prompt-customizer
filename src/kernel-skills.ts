@@ -191,7 +191,6 @@ async function scanWorkspaceSkills(cwd: string, hidden: ReadonlySet<string> | un
   const { join } = await import('node:path')
   // 根集合只有 skill-roots.ts 一份：工作区两处 + 用户两处，顺序即优先级。
   const roots: Array<{ dir: string; source: string }> = [
-    ...workspaceSkillRoots(cwd).map((root) => ({ dir: root.path, source: root.label })),
     ...userSkillRoots().map((root) => ({ dir: root.path, source: root.label })),
   ]
   const views: KernelSkillView[] = []
@@ -307,18 +306,11 @@ async function listKernelSkills(
  * @param cwd - 可选的工作区目录（面板上的工作区选择器；缺省按会话解析）。
  * @returns 技能视图（保持内核给定的顺序：先出现的同名者胜出由调用方去重）。
  */
-export async function kernelSkillViews(
-  ctx: PluginContext,
-  sessionId?: string,
-  cwd?: string,
-): Promise<KernelSkillView[]> {
+export async function kernelSkillViews(ctx: PluginContext): Promise<KernelSkillView[]> {
   loadSummaryCache()
-  const candidate = resolveViewSession(ctx, sessionId)
-  const summaries = await listKernelSkills(ctx, candidate, cwd)
-  const targetCwd = cwd !== undefined && cwd !== ''
-    ? normalizeCwd(cwd)
-    : candidate === undefined ? launchCwd(ctx) : candidate.cwd
-  const cacheScope = candidate === undefined ? 'global' : String(candidate.presetId ?? candidate.id)
+  const summaries = await listKernelSkills(ctx, undefined)
+  const targetCwd = launchCwd(ctx)
+  const cacheScope = 'global'
   const cacheKeyOf = (name: string): string => `${cacheScope}\u0000${targetCwd}\u0000${name}`
   /** provider-only 技能不看 cwd；跨 workspace 回退用同一 preset+name 的宽 key。 */
   const broadCacheKeyOf = (name: string): string => `${cacheScope}\u0000*${name}`
@@ -337,7 +329,7 @@ export async function kernelSkillViews(
   // 兜底扫描 —— 目标工作区明确时也走兜底，避免拿到别的会话的项目根。
   // 预设层禁用桩会遮住真实 summary；全局层单独读一次，按名字回填原摘要
   // （预设层 mask 不应改变卡片描述，只改变启用状态）。
-  const globalSummaries = candidate === undefined ? summaries : await listKernelSkills(ctx, undefined, targetCwd)
+  const globalSummaries = summaries
   const globalByName = new Map(
     globalSummaries
       .filter((summary) => typeof summary?.name === 'string' && !isSkillMaskStub(summary))

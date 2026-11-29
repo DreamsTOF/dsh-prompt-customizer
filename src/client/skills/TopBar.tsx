@@ -59,7 +59,7 @@ export function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspa
         {/* 提示词已下线工作区级；层级切换只用于技能 / MCP。 */}
         {kind !== 'prompt' && (
         <div className={css.kindTabs} role="tablist" aria-label={t('levelAria')} style={{ marginLeft: 8 }}>
-          {([['preset', t('levelPreset')], ['workspace', t('levelWorkspace')]] as const).map(([value, label]) => (
+          {([['preset', t('levelPreset')]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -76,7 +76,7 @@ export function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspa
         )}
         <span className={css.toolbarSpacer} />
         {/* 工作区选择器：技能目录与 MCP 注入都按它解析。 */}
-        {kind !== 'prompt' && onWorkspace !== undefined && (
+        {kind !== 'prompt' && level === 'workspace' && onWorkspace !== undefined && (
           <div className={css.dropWrap} data-drop="workspace" style={{ alignSelf: 'center', marginRight: 4 }}>
             <button
               type="button"

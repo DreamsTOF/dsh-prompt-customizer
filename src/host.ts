@@ -25,10 +25,7 @@ import { join } from 'node:path'
 // @ts-expect-error — vendored JS half (no type declarations shipped)
 import {
   apply as applySkillsHost,
-  setExtraRoots as setSkillHostRoots,
   setSkillSource as setSkillHostSource,
-  setWorkspaceSource as setSkillHostWorkspaces,
-  setCurrentWorkspaceSource as setSkillHostCurrentWorkspace,
 } from '../vendor/skill-manager/skills-host.js'
 // @ts-expect-error — vendored JS half (no type declarations shipped)
 import { apply as applyPromptHost } from '../vendor/prompt-customizer/index.js'
@@ -37,14 +34,13 @@ import { getDoc, openDb } from '../vendor/prompt-customizer/db.js'
 import { apply as applySkillToggles } from './skill-toggles.js'
 import { applySkillHealth } from './skill-health.js'
 import { resolveSkillRoots, setSkillRoots } from './skill-roots.ts'
-import { currentWorkspace, kernelSkillViews, workspaceRoots } from './kernel-skills.ts'
+import { kernelSkillViews } from './kernel-skills.ts'
 import { applyMcpRecommended } from './mcp-recommended.js'
 import { applyMcpStatus } from './mcp-status.js'
 import { applyPresetServers } from './mcp-presets.js'
 import { applyMcpPresetMask } from './mcp-preset-mask.js'
 import { applyMcpPreviewRoute, applyMcpFormatRoute } from './mcp-paste.js'
 import { applyMcpToolDisable, isToolDisabled, presetOwnsServer, serverOfToolName } from './mcp-tool-disable.js'
-import { applyMcpWorkspaceScope, closedServersInWorkspace, disabledToolsInWorkspace } from './mcp-workspace-scope.ts'
 import { applyMcpApplyAll } from './mcp-apply-all.ts'
 import { maskedServersOf, readMaskLedger } from './mcp-mask-ledger.js'
 import { installPromptVariables } from './vars.ts'
@@ -105,34 +101,19 @@ function detectHostShell(ctx: Context): string | undefined {
 }
 
 /**
- * 本插件自己的 MCP 遮蔽（工具级禁用 / 预设遮蔽 / 工作区关闭）在预览里的
- * 批量判定。vendor 半身通过 `toolMask` 回调消费，不直接 import 这些模块。
+ * 本插件自己的 MCP 遮蔽（工具级禁用 / 预设遮蔽）在预览里的批量判定。
+ * vendor 半身通过 toolMask 回调消费，不直接 import 这些模块。
+ * 已移除工作区级（按 cwd）关闭/工具禁用。
  */
-async function maskedToolsOfPlugin(presetId: string, names: string[], cwd?: string): Promise<Set<string>> {
+async function maskedToolsOfPlugin(presetId: string, names: string[]): Promise<Set<string>> {
   const masked = new Set<string>()
   if (presetId === '') return masked
   let maskedServers = new Set<string>()
   try {
     maskedServers = maskedServersOf(readMaskLedger(), presetId)
   } catch { /* 账本不可读：按无遮蔽处理 */ }
-  let closedServers = new Set<string>()
-  if (typeof cwd === 'string' && cwd.trim() !== '') {
-    try {
-      closedServers = await closedServersInWorkspace(cwd)
-    } catch { /* 工作区账本不可读：按无遮蔽处理 */ }
-  }
-  let workspaceDisabled = new Set<string>()
-  if (typeof cwd === 'string' && cwd.trim() !== '') {
-    try {
-      workspaceDisabled = await disabledToolsInWorkspace(cwd)
-    } catch { /* 工作区工具禁用账本不可读：按无禁用处理 */ }
-  }
   for (const name of names) {
     try {
-      if (workspaceDisabled.has(name)) {
-        masked.add(name)
-        continue
-      }
       if (isToolDisabled(name, presetId)) {
         masked.add(name)
         continue
@@ -140,58 +121,22 @@ async function maskedToolsOfPlugin(presetId: string, names: string[], cwd?: stri
       const serverName = serverOfToolName(name)
       if (serverName === undefined) continue
       if (presetOwnsServer(presetId, serverName)) continue
-      if (maskedServers.has(serverName) || closedServers.has(serverName)) masked.add(name)
+      if (maskedServers.has(serverName)) masked.add(name)
     } catch { /* 单个名字解析失败：跳过 */ }
   }
   return masked
 }
 
 export async function apply(ctx: Context, entry?: { dataDir?: unknown }): Promise<void> {
-  // ── 技能根解析（用户级 + 工作区级，三处消费方共用一份）────────────────
-  // 内核 dsh-skill-filesystem 扫 5 类根，面板原先只认两个用户级根，工作区里的
-  // 技能（<ws>/.dsh/skills、<ws>/.agents/skills）内核看得见、面板看不见。
-  // 这里先算一次写进 skill-roots 的进程内快照，再喂给 vendor 技能管理器。
-  const refreshSkillRoots = async (): Promise<void> => {
-    const roots = await resolveSkillRoots(ctx as never)
-    setSkillRoots(roots)
-    setSkillHostRoots(roots)
-  }
+  // ── 技能根（仅用户级；工作区级已移除）────────────────────────────────
   try {
-    await refreshSkillRoots()
+    setSkillRoots(await resolveSkillRoots(ctx as never))
   } catch (error) {
-    ctx.logger?.warn?.(
-      `[dsh-prompt-customizer] skill roots resolution failed: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    ctx.logger?.warn?.('[dsh-prompt-customizer] skill roots resolution failed: ' + (error instanceof Error ? error.message : String(error)))
   }
 
-  // 技能目录直接读内核注册表（`ctx.skills.list`）：bundled / office / 插件 / 用户级 /
-  // 当前会话工作区 全部由内核按 scope + cwd 聚合，插件不再自扫目录。`setSkillSource`
-  // 必须在 vendor 技能管理器挂载之前注册，列表路由首次请求即走内核。
-  setSkillHostSource((cwd?: string) => kernelSkillViews(ctx, undefined, cwd))
-  // 面板顶栏工作区选择器的选项来源（活动会话 cwd ∪ 启动目录）。
-  setSkillHostWorkspaces(() => workspaceRoots(ctx))
-  setSkillHostCurrentWorkspace(() => currentWorkspace(ctx))
-
-  // 活动工作区变化（新会话进别的目录）后重算根集合：否则面板只认启动那一刻的
-  // 工作区。事件里只做「重算 + 写快照」，路由下一次请求即读到新集合。
-  ctx.effect(() => {
-    let queued = false
-    const off = ctx.on('agent/created', () => {
-      if (queued) return
-      queued = true
-      // 微任务延后一拍：agent/created 时 session.header.cwd 已就位，但同一轮
-      // 可能有多个 agent 创建，合并成一次重算。
-      queueMicrotask(() => {
-        queued = false
-        void refreshSkillRoots().catch((error: unknown) => {
-          ctx.logger?.warn?.(
-            `[dsh-prompt-customizer] skill roots refresh failed: ${error instanceof Error ? error.message : String(error)}`,
-          )
-        })
-      })
-    })
-    return off
-  }, 'dsh-prompt-customizer: skill roots follow workspace')
+  // 技能目录直接读内核注册表（仅全局层 + 用户根，不再按会话/工作区取数）。
+  setSkillHostSource(() => kernelSkillViews(ctx))
 
   // ── 技能集合管理（vendor/skill-manager：/api/skill-manager/*）──────────
   try {
@@ -285,20 +230,12 @@ export async function apply(ctx: Context, entry?: { dataDir?: unknown }): Promis
     )
   }
 
-  // 0.11.0 起不再自搓 mcps 目录层：MCP Server 一律是内核 Cordis 组合里的
-  // `mcp-client` 行（列表/开关/增删都走组合行），不再从 `mcps/` 目录读配置挂行。
-  //
-  // 0.11.2：MCP 的**工作区级关闭**（关掉 dsh-pulgn 的 anysearch，只影响该工作区；
-  // 换工作区照常注入）。这与「默认关闭某 server」不同：它按会话 cwd 过滤装配，
-  // 所以工具集合随工作区变化。
+  // 全局 MCP 的唯一真源是官方 mcp-manager 的 config.servers；工作区级挂载已移除。
   try {
-    applyMcpWorkspaceScope(ctx)
     applyMcpApplyAll(ctx)
-    ctx.logger?.info?.('[dsh-prompt-customizer] mcp workspace scope mounted')
+    ctx.logger?.info?.('[dsh-prompt-customizer] mcp apply-all mounted')
   } catch (error) {
-    ctx.logger?.warn?.(
-      `[dsh-prompt-customizer] mcp workspace scope failed to mount: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
-    )
+    ctx.logger?.warn?.('[dsh-prompt-customizer] mcp apply-all failed to mount: ' + (error instanceof Error ? error.message : String(error)))
   }
 
   // ── 提示词管理（vendor/prompt-customizer：/api/prompt-customizer/*）──────

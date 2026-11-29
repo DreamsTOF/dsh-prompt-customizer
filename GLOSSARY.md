@@ -24,7 +24,9 @@
 - **可控 / 不可控（Controllable / External）**：一行的可见性由本插件名单决定 = 可控（可勾选、写了就生效）；由宿主或别的插件（`restrict`、注册期 `when` 准入门、PTC 折叠）决定 = 不可控（只读、不写名单，否则是"假装能控制"）。
 - **未注册（Unregistered）**：工具从未被宿主注册（插件开关关闭 / 准入门未通过 / 无活动会话）。它与"已注册但外部遮蔽"是不同原因，面板必须区分，不能都归成"看不到"。
 - **工具身份（Tool Identity）**：一个工具的标识 = **名字 + 来源**（同名不同源是不同的工具条目）。
-- **全局 MCP 账本（Global MCP Ledger）**：`$DSH_HOME/mcps/<serverName>/mcp.json` 里保存的全局 MCP Server 集合（标准 `.mcp.json` 形态，启停意图在同目录 `.dsh-prompt-customizer.json`）；面板的全局新增/启停/删除/编辑都落在这里，启动后由插件挂回 root Loader 内存，不写入宿主 `cordis.yml`。
+- **全局 MCP 真源（Global MCP Source of Truth）**：3.0 起全局 MCP 的**唯一真源**是官方 `@deepseek-ai/dsh-mcp-manager` 的 `config.servers`（volatile），经 Settings/ConfigEditor 持久化到当前 profile 的 `cordis.patch.yml`；面板的全局新增/启停/删除/编辑都落在这里，删除 = 从 `servers` 移除，重启不再加载。旧的自造 `$DSH_HOME/mcps` 账本、root Loader 挂载、项目 `.mcp.json` 层已移除。
+- **全局 + 预设两层（Global + Preset）**：3.0 起技能与 MCP 只在**全局层**与**预设层**管理；工作区级（项目 `.mcp.json`、`<ws>/.dsh|.agents/skills`、workspace 开关账本）与会话级（「当前会话」取数、每会话挂载）已移除。
+- **技能关闭 vs 删除（Skill Disable vs Delete）**：关闭 = 写全局 hidden 账本做 mask（重启保留，不改 SKILL.md）；删除 = 真实目录可写才物理删（软链先解析），并写全局 hidden 墓碑防外部重同步复活。bundled/office/插件来源不可删，只可关闭。
 
 ## 预设与层级
 

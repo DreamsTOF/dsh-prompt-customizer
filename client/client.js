@@ -7300,7 +7300,7 @@ function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspaceValue
       },
       value
     )) }),
-    kind !== "prompt" && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: css.kindTabs, role: "tablist", "aria-label": t("levelAria"), style: { marginLeft: 8 }, children: [["preset", t("levelPreset")], ["workspace", t("levelWorkspace")]].map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    kind !== "prompt" && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: css.kindTabs, role: "tablist", "aria-label": t("levelAria"), style: { marginLeft: 8 }, children: [["preset", t("levelPreset")]].map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
       "button",
       {
         type: "button",
@@ -7316,7 +7316,7 @@ function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspaceValue
       value
     )) }),
     /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: css.toolbarSpacer }),
-    kind !== "prompt" && onWorkspace !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: css.dropWrap, "data-drop": "workspace", style: { alignSelf: "center", marginRight: 4 }, children: [
+    kind !== "prompt" && level === "workspace" && onWorkspace !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: css.dropWrap, "data-drop": "workspace", style: { alignSelf: "center", marginRight: 4 }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
         "button",
         {

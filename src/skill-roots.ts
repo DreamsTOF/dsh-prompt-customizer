@@ -130,19 +130,9 @@ export async function workspaceDirs(ctx: PluginContext): Promise<string[]> {
  * @param ctx - 宿主上下文。
  * @returns 技能根（已按路径去重，顺序即优先级）。
  */
-export async function resolveSkillRoots(ctx: PluginContext): Promise<SkillRoot[]> {
-  const roots: SkillRoot[] = []
-  for (const workspace of await workspaceDirs(ctx)) roots.push(...workspaceSkillRoots(workspace))
-  roots.push(...userSkillRoots())
-  const seen = new Set<string>()
-  const unique: SkillRoot[] = []
-  for (const root of roots) {
-    const key = normalizeCwd(root.path)
-    if (seen.has(key)) continue
-    seen.add(key)
-    unique.push(root)
-  }
-  return unique
+export async function resolveSkillRoots(_ctx: PluginContext): Promise<SkillRoot[]> {
+  // 仅用户级两个根（工作区级已移除）。
+  return userSkillRoots()
 }
 
 /* ── 进程内共享的根集合（三个消费方读同一份） ───────────────────────────── */
