@@ -1,0 +1,9 @@
+# 统一换行符：仓库内文本以 LF 存储，检出也写 LF（eol=lf 优先于本机 core.autocrlf）。
+* text=auto eol=lf
+# 二进制素材不做行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
