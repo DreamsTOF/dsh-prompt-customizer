@@ -15,7 +15,7 @@ const NS = 'prompt-customizer'
 
 /** triad 客户端上下文里本模块用到的部分。 */
 interface PromptLocaleHost {
-  register(namespace: string, dicts: { zh: Record<string, string>; en: Record<string, string> }): unknown
+  register(namespace: string, dicts: { zh: Record<string, string>; en: Record<string, string> }): () => void
   bind(namespace: string): Translate
 }
 

@@ -1,16 +1,17 @@
 /**
  * skills/GuidePanel — 右侧「快速上手」浮层卡（portal 到 body，不压缩面板）。
  */
+import type * as React from 'react'
 import { createPortal } from 'react-dom'
 import {
   IconChevronRightOutlineRegular, IconCloseOutlineRegular, IconSkillOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ArrowRightIcon, CheckIcon, GuideArtIcon, GuideArtIconSmall } from './icons.js'
 import { css } from './styles.js'
 /** ---------------------------------------------------------------- 快速上手指南面板（右侧栏） */
 
 /** 能力小卡图标（stroke currentColor）。 */
-export function CapIcon({ kind, size = 17 }: { kind: 'ui' | 'code' | 'doc' | 'data' | 'tool'; size?: number }): JSX.Element {
+export function CapIcon({ kind, size = 17 }: { kind: 'ui' | 'code' | 'doc' | 'data' | 'tool'; size?: number }): React.JSX.Element {
   const common = { width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true } as const
   const s = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   if (kind === 'ui') {
@@ -45,7 +46,7 @@ export function GuidePanel({ t, onClose, left, top, height }: {
   left: number
   top: number
   height: number
-}): JSX.Element {
+}): React.JSX.Element {
   const caps: Array<[string, 'ui' | 'code' | 'doc' | 'data' | 'tool']> = [
     [t('guideCapUi'), 'ui'], [t('guideCapCode'), 'code'], [t('guideCapDoc'), 'doc'],
     [t('guideCapData'), 'data'], [t('guideCapTool'), 'tool'],

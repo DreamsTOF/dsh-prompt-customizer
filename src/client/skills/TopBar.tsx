@@ -4,10 +4,11 @@
  * 「能力管理」标题 + SKILL/MCP 顶层 tab（PanelHead），以及两个页签各自的
  * Agent 预设 chips 与启用状态分段（SkillTopBar / McpTopBar）。
  */
+import type * as React from 'react'
 import type { Dispatch, DragEvent, RefObject, SetStateAction } from 'react'
 import {
   IconAgentPresetOutlineRegular, IconChevronDownOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { CatAllIcon, CloudUpIcon, SearchIcon, SortDirIcon } from './icons.js'
 import type { LiveMcpStatus } from './mcp-live.js'
 import { mcpEffectiveEnabled } from './mcp-state.js'
@@ -33,7 +34,7 @@ export function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspa
   onWorkspace: (cwd: string | null) => void
   openMenu: string | null
   setOpenMenu: Dispatch<SetStateAction<string | null>>
-}): JSX.Element {
+}): React.JSX.Element {
   return (
       <div className="psh-head">
         <span className="psh-title" style={{ flex: 'none' }}>{t('panelTitle')}</span>
@@ -165,9 +166,9 @@ export function SkillTopBar({
   onAdd: () => void
   onRefresh: () => void
   /** 隐藏的目录选择框：添加技能弹窗与顶栏拖放共用。 */
-  fileInput: RefObject<HTMLInputElement>
+  fileInput: RefObject<HTMLInputElement | null>
   acceptFiles: (files: File[] | null) => void
-}): JSX.Element {
+}): React.JSX.Element {
   return (
         <div
           className={css.topbar}
@@ -377,7 +378,7 @@ export function McpTopBar({
   workspace: string | null
   /** 统一编辑层级：工作区级不再显示预设遮蔽的单独设置徽标。 */
   level: 'preset' | 'workspace'
-}): JSX.Element {
+}): React.JSX.Element {
   const data = live.state === 'ready' ? live.data : null
   const presets = data?.presets ?? []
   const globals = data?.servers ?? []
@@ -416,7 +417,7 @@ export function McpTopBar({
   const visibleCount = (presetId: string): number => {
     return rowsOf(presetId).filter(row => row.enabled).length
   }
-  const chips: Array<{ id: string; label: string; count: number; overrides: number; icon: JSX.Element }> = [
+  const chips: Array<{ id: string; label: string; count: number; overrides: number; icon: React.JSX.Element }> = [
     { id: '', label: t('presetAll'), count: visibleCount(''), overrides: 0, icon: <CatAllIcon size={16} /> },
     ...presets.map(preset => ({
       id: preset.id,
@@ -565,7 +566,7 @@ export function PresetBall({ id, label, active, dot, title, onSelect }: {
   dot: boolean
   title: string
   onSelect: () => void
-}): JSX.Element {
+}): React.JSX.Element {
   return (
     <button
       type="button"

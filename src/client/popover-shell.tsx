@@ -13,6 +13,7 @@
  * DOM 顺序取胜浮于本壳之上。
  */
 
+import type * as React from 'react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { MODAL_ANIM_MS, modalDrawerAnimClass } from './modal-animation.js'
@@ -168,7 +169,7 @@ export interface PopoverShellProps {
 /** 渲染「会话式右侧面板」（含遮罩）。内容自带头部时无需再用 PshHead。 */
 export function PopoverShell({
   closing, onClose, width = 560, size, onCardMouseEnter, onCardMouseLeave, ariaLabel, solid = false, children,
-}: PopoverShellProps): JSX.Element {
+}: PopoverShellProps): React.JSX.Element {
   // 视口宽度 + 会话主区左缘走 state：窗口缩放/侧栏折叠时实时跟随。
   const [vw, setVw] = useState(window.innerWidth)
   const [mainLeft, setMainLeft] = useState(readMainLeft)
@@ -241,7 +242,7 @@ export interface PshHeadProps {
 }
 
 /** 通用卡片头部（标题 + 关闭钮）。 */
-export function PshHead({ title, closeLabel, onClose }: PshHeadProps): JSX.Element {
+export function PshHead({ title, closeLabel, onClose }: PshHeadProps): React.JSX.Element {
   return (
     <div className="psh-head">
       <span className="psh-title">{title}</span>
@@ -255,6 +256,6 @@ export function PshHead({ title, closeLabel, onClose }: PshHeadProps): JSX.Eleme
 }
 
 /** 卡片主体滚动容器（flex:1 + overflow hidden，内部面板自行滚动）。 */
-export function PshBody({ children, className }: { children: ReactNode; className?: string }): JSX.Element {
+export function PshBody({ children, className }: { children: ReactNode; className?: string }): React.JSX.Element {
   return <div className={className !== undefined && className !== '' ? `psh-body ${className}` : 'psh-body'}>{children}</div>
 }

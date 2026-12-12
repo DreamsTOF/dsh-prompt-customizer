@@ -1,8 +1,9 @@
 /**
  * skills/SkillViewer — 技能文件查看器（大画幅 + 三档字号 + 全屏）及其偏好读写。
  */
+import type * as React from 'react'
 import { type CSSProperties } from 'react'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { renderSkillMarkdown } from './markdown.js'
 import { css } from './styles.js'
 import type { ViewerState } from './types.js'
@@ -37,7 +38,7 @@ export function writeViewerPrefs(prefs: ViewerPrefs): void {
 }
 
 /** 全屏 / 还原：对角箭头，状态切换时靠 CSS 过渡翻转。 */
-export function ViewerExpandIcon({ full }: { full: boolean }): JSX.Element {
+export function ViewerExpandIcon({ full }: { full: boolean }): React.JSX.Element {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {full
@@ -82,7 +83,7 @@ export function SkillViewer({
   onToggleFull: () => void
   onSelectFile: (filePath: string) => void
   onClose: () => void
-}): JSX.Element | null {
+}): React.JSX.Element | null {
   if (viewer === null) return null
   return (
         <Modal

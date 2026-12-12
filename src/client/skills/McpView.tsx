@@ -6,10 +6,11 @@
  * 每张卡片带工具级 chips（绿 = 启用、灰 = 禁用，点一下即切换）；卡片主开关
  * 按 level 落账：预设级 = 遮蔽全局条目，工作区级 = 在当前工作区关闭该 Server。
  */
+import type * as React from 'react'
 import { useEffect, useState } from 'react'
 import {
   IconAgentPresetOutlineRegular, IconArchiveOutlineRegular, IconChevronDownOutlineRegular, IconTrashOutlineRegular, Modal, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ConfirmDialog } from '../confirm-dialog'
 import { LockGlyph } from './icons.js'
 import { McpPasteAdd } from './McpAddModal.js'
@@ -43,7 +44,7 @@ export function McpToolChips({ t, serverName, tools, disabledTools, locked, busy
   locked?: ReadonlySet<string>
   busy: string | null
   onToggle: (fullName: string, enabled: boolean) => void
-}): JSX.Element | null {
+}): React.JSX.Element | null {
   const names = mcpToolNames(tools, disabledTools)
   if (names.length === 0) return null
   const off = new Set(disabledTools)
@@ -101,7 +102,7 @@ export function McpView({ t, live, scope, query, status, onRefresh, waitingTools
   workspace: string | null
   /** 统一编辑层级：工作区级才显示「本工作区关闭」等按 cwd 记账的控制。 */
   level: 'preset' | 'workspace'
-}): JSX.Element {
+}): React.JSX.Element {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   /** 两个列表块的折叠态（默认展开，点标题行收起）。 */

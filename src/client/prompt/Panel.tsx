@@ -13,7 +13,7 @@
  * 写盘（写错的配置不点保存就不会进文件）。
  */
 import { createElement as h, useEffect, useRef, useState, type DragEvent as ReactDragEvent, type ReactElement } from 'react'
-import { IconAgentPresetOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconAgentPresetOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // 预设 chips 行直接复用能力面板（SKILL / MCP）的类名：三处「Agent 预设」几何一致。
 import { css } from '../skills/styles.js'
 import { payloadOf, dropOnPhase } from './dnd.ts'

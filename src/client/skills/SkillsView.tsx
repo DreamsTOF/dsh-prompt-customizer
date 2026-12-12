@@ -4,11 +4,12 @@
  * 纯展示：状态与操作全部由 SkillsPanel 持有，props 注入。搜索、计数、刷新与添加
  * 已上移到顶栏 SkillTopBar，这里只负责列表本体。
  */
+import type * as React from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import {
   Button, IconArchiveOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconCloseOutlineRegular,
   IconEditOutlineRegular, IconEllipsisOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular, Menu,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { modalStaggerClass } from '../modal-animation'
 import { CloudUpIcon, FolderBlueIcon, TagIcon } from './icons.js'
 import { SkillCard } from './SkillCard.js'
@@ -63,7 +64,7 @@ export function SkillsView({
   looseOpen: boolean
   setLooseExpanded: Dispatch<SetStateAction<boolean>>
   visibleLooseAll: SkillInfo[]
-}): JSX.Element {
+}): React.JSX.Element {
   const showReset = scopeOverrideCount > 0
     && (scope.level === 'workspace' ? scope.cwd !== null : scope.presetId !== ALL_PRESETS)
   return (

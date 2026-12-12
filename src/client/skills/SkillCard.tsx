@@ -1,10 +1,11 @@
 /**
  * skills/SkillCard — 技能卡（网格单元）与技能包分类编辑器。
  */
+import type * as React from 'react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   IconCloseOutlineRegular, IconPlusOutlineRegular, IconTrashOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { CheckIcon, CopyIcon } from './icons.js'
 import { skillT } from './locales.js'
 import { css } from './styles.js'
@@ -27,7 +28,7 @@ export function CategoryEditor({ value, onChange, label, suggestions = [] }: {
   label: string
   /** 从现有技能包分类派生的候选；不传 = 只允许自由输入。 */
   suggestions?: string[]
-}): JSX.Element {
+}): React.JSX.Element {
   const [draft, setDraft] = useState('')
   const full = value.length >= MAX_BUNDLE_CATEGORIES
   const suggestionsLeft = suggestions.filter((preset) => !value.includes(preset))
@@ -104,7 +105,7 @@ export function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, 
   onAssign?: (skill: SkillInfo) => void
   onRemove?: (skill: SkillInfo) => void
   onDelete?: (skill: SkillInfo) => void
-}): JSX.Element {
+}): React.JSX.Element {
   const files = Array.isArray(skill.files) ? skill.files : []
   const description = skill.description ?? ''
   const [copied, setCopied] = useState(false)

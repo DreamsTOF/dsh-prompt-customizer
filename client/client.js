@@ -32,11 +32,11 @@ module.exports = __toCommonJS(index_exports);
 
 // src/client/skills/entry.tsx
 var import_react18 = require("react");
-var import_client = require("react-dom/client");
+var import_client11 = require("react-dom/client");
 
 // src/client/skills/SkillsPanel.tsx
 var import_react15 = require("react");
-var import_dsh_client_ui_primitives10 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client10 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/popover-shell.tsx
 var import_react2 = require("react");
@@ -326,7 +326,7 @@ function PshBody({ children, className }) {
 
 // src/client/prompt/Panel.tsx
 var import_react9 = require("react");
-var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/skills/styles.ts
 var css = {
@@ -4200,7 +4200,7 @@ function Panel({ t, onClose, level = "preset", workspace }) {
     // 0.9.0 起「全部 Agent」入口移除：提示词必须按具体预设修改，无全局目标。
     (0, import_react9.createElement)("div", { key: "targets", className: css.topbar }, [
       (0, import_react9.createElement)("div", { className: css.chipRow, role: "group", "aria-label": t("targetLabel") }, [
-        ...agentPresets.map((p) => targetChip(p.id, p.name, (0, import_react9.createElement)(import_dsh_client_ui_primitives.IconAgentPresetOutlineRegular, { size: 15 }), p.broken))
+        ...agentPresets.map((p) => targetChip(p.id, p.name, (0, import_react9.createElement)(import_client.IconAgentPresetOutlineRegular, { size: 15 }), p.broken))
       ])
     ]),
     // ── 第二行：标题 + 模式切换 + （阶段切换 + 开关） + 工具栏 ──
@@ -4994,7 +4994,7 @@ function fileToBase64(file) {
 
 // src/client/skills/GuidePanel.tsx
 var import_react_dom2 = require("react-dom");
-var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/skills/icons.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -5137,12 +5137,12 @@ function GuidePanel({ t, onClose, left, top, height }) {
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: css.guidePanelHead, children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guidePanelLogo, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(GuideArtIconSmall, {}) }),
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guidePanelTitle, children: t("guidePanelTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: css.guidePanelClose, "aria-label": t("guideClose"), onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives2.IconCloseOutlineRegular, { size: 14, "aria-hidden": "true" }) })
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: css.guidePanelClose, "aria-label": t("guideClose"), onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client2.IconCloseOutlineRegular, { size: 14, "aria-hidden": "true" }) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: css.guidePanelBody, children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: css.guideSec, children: [
               /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: css.guideSecHead, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guideSecIcon, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives2.IconSkillOutlineRegular, { size: 14, "aria-hidden": "true" }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guideSecIcon, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client2.IconSkillOutlineRegular, { size: 14, "aria-hidden": "true" }) }),
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guideSecTitle, children: t("guideWhat") })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: css.guideWhatDesc, children: t("guideWhatDesc") }),
@@ -5156,7 +5156,7 @@ function GuidePanel({ t, onClose, left, top, height }) {
               /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: css.guideStepBody, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: css.guideStepTitleRow, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: css.guideStepTitle, children: title }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives2.IconChevronRightOutlineRegular, { className: css.guideStepArrow, size: 12, "aria-hidden": "true" })
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_client2.IconChevronRightOutlineRegular, { className: css.guideStepArrow, size: 12, "aria-hidden": "true" })
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: css.guideStepDesc, children: desc })
               ] })
@@ -5457,7 +5457,7 @@ function skillT(key, params) {
 
 // src/client/skills/McpAddModal.tsx
 var import_react10 = require("react");
-var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/skills/mcp-state.ts
 function mcpToggleTarget(level, scope, workspace) {
@@ -5715,24 +5715,24 @@ function McpPasteAdd({ t, presetId, onAdded, onCancel, workspace, editServer, ed
       t("mcpEditReload")
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: css.inlineForm, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_dsh_client_ui_primitives3.Button, { variant: "outline", type: "button", disabled: busy !== null || empty, onClick: previewNow, children: busy === "preview" ? t("mcpPasteChecking") : t("mcpPasteCheck") }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_dsh_client_ui_primitives3.Button, { variant: "primary", type: "button", disabled: busy !== null || empty, onClick: addNow, children: busy === "add" ? t("mcpPasteAdding") : t("mcpAddConfirm") }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_dsh_client_ui_primitives3.Button, { variant: "outline", type: "button", onClick: onCancel, children: t("cancel") })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client3.Button, { variant: "outline", type: "button", disabled: busy !== null || empty, onClick: previewNow, children: busy === "preview" ? t("mcpPasteChecking") : t("mcpPasteCheck") }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client3.Button, { variant: "primary", type: "button", disabled: busy !== null || empty, onClick: addNow, children: busy === "add" ? t("mcpPasteAdding") : t("mcpAddConfirm") }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client3.Button, { variant: "outline", type: "button", onClick: onCancel, children: t("cancel") })
     ] })
   ] });
 }
 function McpAddModal({ t, open, onClose, onAdded }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_dsh_client_ui_primitives3.Modal, { open, onClose, closeLabel: t("close"), title: t("mcpAddModalTitle"), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(McpPasteAdd, { t, onAdded, onCancel: onClose }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_client3.Modal, { open, onClose, closeLabel: t("close"), title: t("mcpAddModalTitle"), children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(McpPasteAdd, { t, onAdded, onCancel: onClose }) });
 }
 
 // src/client/skills/McpView.tsx
 var import_react13 = require("react");
-var import_dsh_client_ui_primitives5 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client5 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/confirm-dialog.tsx
 var import_react11 = require("react");
 var import_react_dom3 = require("react-dom");
-var import_dsh_client_ui_primitives4 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var STYLE_ID4 = "dsh-prompt-customizer-confirm-dialog-styles";
 var SHEET4 = `
@@ -5818,9 +5818,9 @@ function ConfirmDialog({
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "mcd-title", children: title }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "mcd-body", children: message }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "mcd-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_dsh_client_ui_primitives4.Button, { variant: "outline", size: "sm", onClick: handleCancel, children: cancelLabel }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_client4.Button, { variant: "outline", size: "sm", onClick: handleCancel, children: cancelLabel }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-            import_dsh_client_ui_primitives4.Button,
+            import_client4.Button,
             {
               variant: danger ? "outline" : "primary",
               size: "sm",
@@ -6207,7 +6207,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
   }
   const unattributedWorkspaceTools = level === "workspace" ? ungroupedWorkspaceTools(workspaceToolLedger, workspace, attributedWorkspaceTools) : [];
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: css.mcpServerMain, children: [
-    editState !== null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.Modal, { open: true, onClose: () => setEditState(null), closeLabel: t("close"), title: t("mcpEditTitle"), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    editState !== null && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.Modal, { open: true, onClose: () => setEditState(null), closeLabel: t("close"), title: t("mcpEditTitle"), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       McpPasteAdd,
       {
         t,
@@ -6250,10 +6250,10 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
               setGlobalOpen((value) => !value);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconArchiveOutlineRegular, { size: 16 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconArchiveOutlineRegular, { size: 16 }) }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleName, children: scope === "" ? t("mcpListTitle") : t("mcpPresetGlobalSection") }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleCount, children: shownGlobals.length }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
             ]
           }
         ) }),
@@ -6293,7 +6293,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
                   ] })
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                  import_dsh_client_ui_primitives5.Tooltip,
+                  import_client5.Tooltip,
                   {
                     label: target?.kind === "workspace" ? workspaceClosed ? t("mcpWorkspaceEnableHint") : t("mcpWorkspaceDisableHint") : target?.kind === "mask" && covered ? t("mcpPresetCoveredSwitchHint") : switchLabel,
                     side: "bottom",
@@ -6356,7 +6356,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
                       setRemoveReq(server.serverName);
                     },
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconTrashOutlineRegular, { size: 13, "aria-hidden": "true" }),
+                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconTrashOutlineRegular, { size: 13, "aria-hidden": "true" }),
                       t("mcpRemove")
                     ]
                   }
@@ -6377,10 +6377,10 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
               setOwnOpen((value) => !value);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconAgentPresetOutlineRegular, { size: 16 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconAgentPresetOutlineRegular, { size: 16 }) }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleName, children: t("mcpPresetOwnSection") }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: css.bundleCount, children: shownOwnFiltered.length }),
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
             ]
           }
         ) }),
@@ -6404,7 +6404,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
                   ] })
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-                  import_dsh_client_ui_primitives5.Tooltip,
+                  import_client5.Tooltip,
                   {
                     label: ownToolNames.length === 0 ? t("mcpToolsPendingRegTip") : allDisabled ? t("mcpToolAllEnable") : offOwn.length > 0 ? `${t("mcpToolAllPartial")} \xB7 ${t("mcpToolAllDisable")}` : t("mcpToolAllDisable"),
                     side: "bottom",
@@ -6457,7 +6457,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
                       setRemoveOwnReq(row.serverName);
                     },
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_dsh_client_ui_primitives5.IconTrashOutlineRegular, { size: 13, "aria-hidden": "true" }),
+                      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_client5.IconTrashOutlineRegular, { size: 13, "aria-hidden": "true" }),
                       t("mcpRemove")
                     ]
                   }
@@ -6469,7 +6469,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
       ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-      import_dsh_client_ui_primitives5.Modal,
+      import_client5.Modal,
       {
         open: addOwnOpen,
         onClose: onCloseAddOwn,
@@ -6533,7 +6533,7 @@ function McpView({ t, live, scope, query, status, onRefresh, waitingTools, onWat
 
 // src/client/skills/SkillCard.tsx
 var import_react14 = require("react");
-var import_dsh_client_ui_primitives6 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client6 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_jsx_runtime8 = require("react/jsx-runtime");
 function CategoryEditor({ value, onChange, label, suggestions = [] }) {
   const [draft, setDraft] = (0, import_react14.useState)("");
@@ -6557,7 +6557,7 @@ function CategoryEditor({ value, onChange, label, suggestions = [] }) {
           onClick: () => {
             onChange(value.filter((item) => item !== name));
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.IconCloseOutlineRegular, { size: 11, "aria-hidden": "true" })
+          children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.IconCloseOutlineRegular, { size: 11, "aria-hidden": "true" })
         }
       )
     ] }, name)) }),
@@ -6707,7 +6707,7 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
         /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: css.skillCardFoot, children: [
           /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: css.skillFootLabel, children: skillT("toolsLabel") }),
           /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: css.skillCardActions, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.Tooltip, { label: skillT("copySkillName"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.Tooltip, { label: skillT("copySkillName"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
               "button",
               {
                 type: "button",
@@ -6719,7 +6719,7 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
                 children: copied ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CheckIcon, {}) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CopyIcon, {})
               }
             ) }),
-            bundleId !== null ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.Tooltip, { label: skillT("removeSkill"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            bundleId !== null ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.Tooltip, { label: skillT("removeSkill"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
               "button",
               {
                 type: "button",
@@ -6729,9 +6729,9 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
                 onClick: () => {
                   onRemove?.(skill);
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.IconCloseOutlineRegular, { size: 14, "aria-hidden": "true" })
+                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.IconCloseOutlineRegular, { size: 14, "aria-hidden": "true" })
               }
-            ) }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.Tooltip, { label: skillT("assignToBundle"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            ) }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.Tooltip, { label: skillT("assignToBundle"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
               "button",
               {
                 type: "button",
@@ -6741,10 +6741,10 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
                 onClick: () => {
                   onAssign?.(skill);
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" })
+                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" })
               }
             ) }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.Tooltip, { label: skillT("deleteSkillBtn"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.Tooltip, { label: skillT("deleteSkillBtn"), side: "bottom", delayMs: 500, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
               "button",
               {
                 type: "button",
@@ -6754,7 +6754,7 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
                 onClick: () => {
                   onDelete?.(skill);
                 },
-                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_dsh_client_ui_primitives6.IconTrashOutlineRegular, { size: 14, "aria-hidden": "true" })
+                children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_client6.IconTrashOutlineRegular, { size: 14, "aria-hidden": "true" })
               }
             ) })
           ] })
@@ -6765,7 +6765,7 @@ function SkillCard({ skill, bundleId, bundleName, enabled, lockedReason, scopeLa
 }
 
 // src/client/skills/SkillViewer.tsx
-var import_dsh_client_ui_primitives7 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client7 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/skills/markdown.ts
 function escapeHtml(s2) {
@@ -6913,7 +6913,7 @@ function SkillViewer({
 }) {
   if (viewer === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
-    import_dsh_client_ui_primitives7.Modal,
+    import_client7.Modal,
     {
       open: true,
       onClose: () => {
@@ -6986,7 +6986,7 @@ function SkillViewer({
 }
 
 // src/client/skills/SkillsView.tsx
-var import_dsh_client_ui_primitives8 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client8 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_jsx_runtime10 = require("react/jsx-runtime");
 function SkillsView({
   t,
@@ -7044,8 +7044,8 @@ function SkillsView({
       state.status === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: css.status, children: t("loading") }) : null,
       state.status === "error" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: css.failure, children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { role: "alert", children: t("error") }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_dsh_client_ui_primitives8.Button, { variant: "outline", onClick: refresh, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconRefreshOutlineRegular, { size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_client8.Button, { variant: "outline", onClick: refresh, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconRefreshOutlineRegular, { size: 14 }),
           " ",
           t("retry")
         ] })
@@ -7097,7 +7097,7 @@ function SkillsView({
                           },
                           cat
                         )) }),
-                        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
+                        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
                       ]
                     }
                   ),
@@ -7119,7 +7119,7 @@ function SkillsView({
                     }
                   ) }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: css.bundleMore, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-                    import_dsh_client_ui_primitives8.Menu,
+                    import_client8.Menu,
                     {
                       open: openMenu === `bundle:${bundle.id}`,
                       onClose: () => {
@@ -7135,12 +7135,12 @@ function SkillsView({
                       },
                       portal: true,
                       items: [
-                        { id: "enable", label: t("enableBundle"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconCheckOutlineRegular, { size: 14 }) },
-                        { id: "disable", label: t("disableBundle"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconCloseOutlineRegular, { size: 14 }) },
+                        { id: "enable", label: t("enableBundle"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconCheckOutlineRegular, { size: 14 }) },
+                        { id: "disable", label: t("disableBundle"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconCloseOutlineRegular, { size: 14 }) },
                         { type: "separator", id: "gap" },
-                        { id: "rename", label: t("rename"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconEditOutlineRegular, { size: 14 }) },
+                        { id: "rename", label: t("rename"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconEditOutlineRegular, { size: 14 }) },
                         { id: "cat", label: t("bundleCatEdit"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(TagIcon, {}) },
-                        { id: "delete", label: t("delete"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconTrashOutlineRegular, { size: 14 }), danger: true }
+                        { id: "delete", label: t("delete"), icon: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconTrashOutlineRegular, { size: 14 }), danger: true }
                       ],
                       anchor: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
                         "button",
@@ -7154,7 +7154,7 @@ function SkillsView({
                             event.stopPropagation();
                             setOpenMenu(openMenu === `bundle:${bundle.id}` ? null : `bundle:${bundle.id}`);
                           },
-                          children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconEllipsisOutlineRegular, { size: 15, "aria-hidden": "true" })
+                          children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconEllipsisOutlineRegular, { size: 15, "aria-hidden": "true" })
                         }
                       )
                     }
@@ -7180,8 +7180,8 @@ function SkillsView({
                   }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.Button, { variant: "primary", type: "submit", disabled: renaming || renameTarget.name.trim() === "", children: t("rename") }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.Button, { variant: "outline", type: "button", disabled: renaming, onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.Button, { variant: "primary", type: "submit", disabled: renaming || renameTarget.name.trim() === "", children: t("rename") }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.Button, { variant: "outline", type: "button", disabled: renaming, onClick: () => {
                 setRenameTarget(null);
               }, children: t("cancel") })
             ] }),
@@ -7240,10 +7240,10 @@ function SkillsView({
                     setLooseExpanded((value) => !value);
                   },
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconArchiveOutlineRegular, { size: 16 }) }),
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: css.bundleIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconArchiveOutlineRegular, { size: 16 }) }),
                     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: css.bundleName, children: t("looseTitle") }),
                     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: css.bundleCount, children: t("skillsCount", { n: visibleLooseAll.length }) }),
-                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_dsh_client_ui_primitives8.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_client8.IconChevronDownOutlineRegular, { className: css.chevron, size: 13, "aria-hidden": "true" })
                   ]
                 }
               )
@@ -7277,7 +7277,7 @@ function SkillsView({
 }
 
 // src/client/skills/TopBar.tsx
-var import_dsh_client_ui_primitives9 = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_client9 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var import_jsx_runtime11 = require("react/jsx-runtime");
 function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspaceValue, onWorkspace, openMenu, setOpenMenu }) {
   return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "psh-head", children: [
@@ -7333,7 +7333,7 @@ function PanelHead({ t, kind, onKind, level, onLevel, workspaces, workspaceValue
           },
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: css.dropLabelEllipsis, children: workspaceValue === null ? t("workspacePickerAuto") : shortenPath(workspaceValue) }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconChevronDownOutlineRegular, { size: 11, "aria-hidden": "true" })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconChevronDownOutlineRegular, { size: 11, "aria-hidden": "true" })
           ]
         }
       ),
@@ -7463,7 +7463,7 @@ function SkillTopBar({
                   setActivePreset(preset.id);
                 },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: css.catIcon, "data-active": activePreset === preset.id || void 0, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconAgentPresetOutlineRegular, { size: 15 }) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: css.catIcon, "data-active": activePreset === preset.id || void 0, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconAgentPresetOutlineRegular, { size: 15 }) }),
                   /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: css.catLabel, children: preset.name ?? preset.id }),
                   /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
                     "span",
@@ -7551,7 +7551,7 @@ function SkillTopBar({
                 children: [
                   t("sortLabel"),
                   /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SortDirIcon, { dir: sortAsc ? "asc" : "desc", size: 12 }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconChevronDownOutlineRegular, { size: 11, "aria-hidden": "true" })
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconChevronDownOutlineRegular, { size: 11, "aria-hidden": "true" })
                 ]
               }
             ),
@@ -7632,7 +7632,7 @@ function SkillTopBar({
               style: { height: 34, alignSelf: "center" },
               onClick: onRefresh,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconRefreshOutlineRegular, { size: 14, "aria-hidden": "true" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconRefreshOutlineRegular, { size: 14, "aria-hidden": "true" }),
                 t("refresh")
               ]
             }
@@ -7646,7 +7646,7 @@ function SkillTopBar({
               "aria-expanded": newBundleOpen || void 0,
               onClick: onNewBundle,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" }),
                 t("newBundle")
               ]
             }
@@ -7734,7 +7734,7 @@ function McpTopBar({
       label: preset.name ?? preset.id,
       count: visibleCount(preset.id),
       overrides: level === "preset" ? maskedOf(preset.id).size : 0,
-      icon: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconAgentPresetOutlineRegular, { size: 15 })
+      icon: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconAgentPresetOutlineRegular, { size: 15 })
     }))
   ];
   const conn = live.state === "ready" ? { tone: "ok", label: t("mcpConnOk"), title: t("mcpConnTip", { n: globals.length }) } : live.state === "loading" ? { tone: "pending", label: t("statChecking"), title: "" } : { tone: "warn", label: t("mcpConnDown"), title: t("mcpLiveUnavailable") };
@@ -7828,7 +7828,7 @@ function McpTopBar({
           style: { width: "auto", marginTop: 0, height: 34, fontSize: 12 },
           onClick: onAddOwn,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconPlusOutlineRegular, { size: 14, "aria-hidden": "true" }),
             t("mcpPresetAddOwn")
           ]
         }
@@ -7843,7 +7843,7 @@ function McpTopBar({
           title: scope === "" ? void 0 : t("mcpAddGlobalHint"),
           onClick: onAddCustom,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives9.IconPlusOutlineRegular, { size: 15, "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_client9.IconPlusOutlineRegular, { size: 15, "aria-hidden": "true" }),
             scope === "" ? t("mcpAddServer") : t("mcpAddServerGlobal")
           ]
         }
@@ -8766,7 +8766,7 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          import_dsh_client_ui_primitives10.Modal,
+          import_client10.Modal,
           {
             open: newBundleOpen,
             onClose: () => {
@@ -8796,8 +8796,8 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
               ),
               /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CategoryEditor, { value: newBundleCats, onChange: setNewBundleCats, label: t("newBundle"), suggestions: categorySuggestions }),
               /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: css.inlineForm, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "primary", type: "submit", disabled: creatingBundle || newBundleName.trim() === "", children: t("create") }),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "outline", type: "button", disabled: creatingBundle, onClick: () => {
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "primary", type: "submit", disabled: creatingBundle || newBundleName.trim() === "", children: t("create") }),
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "outline", type: "button", disabled: creatingBundle, onClick: () => {
                   setNewBundleOpen(false);
                   setNewBundleCats([]);
                 }, children: t("cancel") })
@@ -8806,7 +8806,7 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          import_dsh_client_ui_primitives10.Modal,
+          import_client10.Modal,
           {
             open: catTarget !== null,
             onClose: () => {
@@ -8817,10 +8817,10 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
             children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: css.stackForm, children: [
               /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CategoryEditor, { value: catDraft, onChange: setCatDraft, label: t("bundleCatEdit"), suggestions: categorySuggestions }),
               /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: css.inlineForm, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "primary", type: "button", disabled: savingCats, onClick: () => {
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "primary", type: "button", disabled: savingCats, onClick: () => {
                   void submitCategories();
                 }, children: t("bundleCatDone") }),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "outline", type: "button", disabled: savingCats, onClick: () => {
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "outline", type: "button", disabled: savingCats, onClick: () => {
                   setCatTarget(null);
                 }, children: t("cancel") })
               ] })
@@ -8828,7 +8828,7 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          import_dsh_client_ui_primitives10.Modal,
+          import_client10.Modal,
           {
             open: addOpen,
             onClose: () => {
@@ -8964,8 +8964,8 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
               install.archive !== true && nameInvalid && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: css.error, role: "alert", children: t("installNameInvalid") }),
               install.archive !== true && !nameInvalid && trimmedName !== "" && installMetaName !== null && installMetaName !== trimmedName && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: css.installHint, children: t("installNameRewrite", { meta: installMetaName, name: trimmedName }) }),
               /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: css.installActions, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "primary", type: "submit", disabled: installing || install.archive !== true && (trimmedName === "" || nameInvalid), children: t("installConfirm") }),
-                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "outline", type: "button", disabled: installing, onClick: () => {
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "primary", type: "submit", disabled: installing || install.archive !== true && (trimmedName === "" || nameInvalid), children: t("installConfirm") }),
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "outline", type: "button", disabled: installing, onClick: () => {
                   setInstall(null);
                   setAddOpen(false);
                 }, children: t("installCancel") })
@@ -8975,7 +8975,7 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          import_dsh_client_ui_primitives10.Modal,
+          import_client10.Modal,
           {
             open: confirm !== null,
             onClose: () => {
@@ -8984,10 +8984,10 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
             closeLabel: t("close"),
             title: confirmTitle,
             footer: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "outline", disabled: confirming, onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "outline", disabled: confirming, onClick: () => {
                 setConfirm(null);
               }, children: t("cancel") }),
-              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.Button, { variant: "primary", disabled: confirming, onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.Button, { variant: "primary", disabled: confirming, onClick: () => {
                 void confirmDelete();
               }, children: t("delete") })
             ] })
@@ -9009,7 +9009,7 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
           }
         ),
         assignTarget !== null && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
-          import_dsh_client_ui_primitives10.Modal,
+          import_client10.Modal,
           {
             open: true,
             onClose: () => {
@@ -9029,12 +9029,12 @@ function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter
                   void doAssign(assignTarget, bundle.id);
                 },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignCardIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.IconFolderOpenOutlineRegular, { size: 16 }) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignCardIcon, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.IconFolderOpenOutlineRegular, { size: 16 }) }),
                   /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: css.assignCardBody, children: [
                     /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignCardName, children: bundle.name }),
                     /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignCardDesc, children: t("skillsCount", { n: bundle.skillCount }) })
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignGo, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_dsh_client_ui_primitives10.IconChevronDownOutlineRegular, { size: 14 }) })
+                  /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: css.assignGo, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_client10.IconChevronDownOutlineRegular, { size: 14 }) })
                 ]
               }
             ) }, bundle.id)) })
@@ -9110,7 +9110,7 @@ function ensureHostPlaced() {
 }
 function watchHostParent() {
   const parent = document.getElementById(HOST_ID)?.parentElement;
-  if (parent === void 0) return;
+  if (parent == null) return;
   hostObserver?.disconnect();
   hostObserver = new MutationObserver(() => {
     const before = document.getElementById(HOST_ID)?.parentElement;
@@ -9319,7 +9319,7 @@ function apply(ctx) {
   ctx.effect(() => {
     ensureNavMount();
     const holder = document.createElement("div");
-    const root = (0, import_client.createRoot)(holder);
+    const root = (0, import_client11.createRoot)(holder);
     root.render(/* @__PURE__ */ (0, import_jsx_runtime14.jsx)(SkillsNavApp, {}));
     return () => {
       root.unmount();

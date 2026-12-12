@@ -1,10 +1,11 @@
+import type * as React from 'react'
 /**
  * skills/icons — 面板自绘图标：统计卡实心图标 + Skills Hub 线性图标（Feather 风）。
  */
 /** ---------------------------------------------------------------- 统计卡图标（实心渐变，与设计稿一致） */
 
 /** 蓝色实心立方体（管理的技能）。 */
-export function StatCubeIcon({ size = 20 }: { size?: number }): JSX.Element {
+export function StatCubeIcon({ size = 20 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M12 3 20.4 7.4 12 11.8 3.6 7.4Z" fill="#6C92FF" />
@@ -16,7 +17,7 @@ export function StatCubeIcon({ size = 20 }: { size?: number }): JSX.Element {
 }
 
 /** 绿色实心圆 + 白色对勾（全局启用）。 */
-export function StatCheckCircleIcon({ size = 20 }: { size?: number }): JSX.Element {
+export function StatCheckCircleIcon({ size = 20 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <circle cx="12" cy="12" r="9.4" fill="#0FC566" />
@@ -26,7 +27,7 @@ export function StatCheckCircleIcon({ size = 20 }: { size?: number }): JSX.Eleme
 }
 
 /** 紫色实心圆角方块 + 白色内格（散装技能）。 */
-export function StatSquareIcon({ size = 20 }: { size?: number }): JSX.Element {
+export function StatSquareIcon({ size = 20 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2" fill="#6C33F2" />
@@ -37,7 +38,7 @@ export function StatSquareIcon({ size = 20 }: { size?: number }): JSX.Element {
 }
 
 /** 橙色实心心形 + 白色高光点（技能健康）。 */
-export function StatHeartIcon({ size = 20 }: { size?: number }): JSX.Element {
+export function StatHeartIcon({ size = 20 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M12 20.6C7.2 17.2 3.9 14 3.9 10.2 3.9 7.3 6.2 5.2 8.8 5.2c1.4 0 2.6.6 3.2 1.6.6-1 1.8-1.6 3.2-1.6 2.6 0 4.9 2.1 4.9 5 0 3.8-3.3 7-8.1 10.4z" fill="#F4502A" />
@@ -53,7 +54,7 @@ export function catStroke(): { fill: 'none'; stroke: 'currentColor'; strokeWidth
 }
 
 /** 全部：蓝方内白四格（active 主导色）。 */
-export function CatAllIcon({ size = 16 }: { size?: number }): JSX.Element {
+export function CatAllIcon({ size = 16 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" />
@@ -63,7 +64,7 @@ export function CatAllIcon({ size = 16 }: { size?: number }): JSX.Element {
 }
 
 /** 小锁：该工具在「全部 Agent」层被停用（全局一票否决，预设层不可拨动）。 */
-export function LockGlyph({ size = 10 }: { size?: number }): JSX.Element {
+export function LockGlyph({ size = 10 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...catStroke()} strokeWidth={2}>
       <rect x="5" y="10.5" width="14" height="9" rx="2.4" />
@@ -73,7 +74,7 @@ export function LockGlyph({ size = 10 }: { size?: number }): JSX.Element {
 }
 
 /** 拖放云图标。 */
-export function CloudUpIcon({ size = 18 }: { size?: number }): JSX.Element {
+export function CloudUpIcon({ size = 18 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...catStroke()}>
       <path d="M17.7 9.5A5.2 5.2 0 0 0 7.6 8.2 4 4 0 0 0 6.5 16h10.9a3.8 3.8 0 0 0 .5-7.6Z" />
@@ -83,7 +84,7 @@ export function CloudUpIcon({ size = 18 }: { size?: number }): JSX.Element {
 }
 
 /** 名称排序箭头（↑/↓）。 */
-export function SortDirIcon({ dir, size = 12 }: { dir: 'asc' | 'desc'; size?: number }): JSX.Element {
+export function SortDirIcon({ dir, size = 12 }: { dir: 'asc' | 'desc'; size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...catStroke()}>
       {dir === 'asc' ? <path d="M12 19V5M5.8 10.8 12 4.6l6.2 6.2" /> : <path d="M12 5v14M5.8 13.2 12 19.4l6.2-6.2" />}
@@ -92,7 +93,7 @@ export function SortDirIcon({ dir, size = 12 }: { dir: 'asc' | 'desc'; size?: nu
 }
 
 /** 分组行蓝色文件夹（实心）。 */
-export function FolderBlueIcon({ size = 17 }: { size?: number }): JSX.Element {
+export function FolderBlueIcon({ size = 17 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M3.5 7.2a2.2 2.2 0 0 1 2.2-2.2h4l2 2.1h6.6a2.2 2.2 0 0 1 2.2 2.2v7.5a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2Z" fill="var(--dsw-alias-state-business-primary,#3d6be5)" />
@@ -102,7 +103,7 @@ export function FolderBlueIcon({ size = 17 }: { size?: number }): JSX.Element {
 }
 
 /** 右箭头（指南按钮）。 */
-export function ArrowRightIcon({ size = 13 }: { size?: number }): JSX.Element {
+export function ArrowRightIcon({ size = 13 }: { size?: number }): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...catStroke()}>
       <path d="M5 12h14M13 6l6 6-6 6" />
@@ -112,7 +113,7 @@ export function ArrowRightIcon({ size = 13 }: { size?: number }): JSX.Element {
 
 
 /** 快速上手指南：底部 3D 书本插图 + 星点装饰。 */
-export function GuideArtIcon(): JSX.Element {
+export function GuideArtIcon(): React.JSX.Element {
   return (
     <svg width="150" height="86" viewBox="0 0 150 86" aria-hidden="true">
       <defs>
@@ -145,7 +146,7 @@ export function GuideArtIcon(): JSX.Element {
 }
 
 /** 指南面板 logo：小书块。 */
-export function GuideArtIconSmall(): JSX.Element {
+export function GuideArtIconSmall(): React.JSX.Element {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <rect x="1.5" y="2" width="13" height="12" rx="2.5" fill="var(--dsw-alias-state-business-primary,#3d6be5)" />
@@ -155,7 +156,7 @@ export function GuideArtIconSmall(): JSX.Element {
 }
 
 /** 复制图标（Feather copy，线性描边，与导航手绘图标同风）。 */
-export function CopyIcon(): JSX.Element {
+export function CopyIcon(): React.JSX.Element {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -165,7 +166,7 @@ export function CopyIcon(): JSX.Element {
 }
 
 /** 完成勾图标（Feather check）。 */
-export function CheckIcon(): JSX.Element {
+export function CheckIcon(): React.JSX.Element {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <polyline points="20 6 9 17 4 12" />
@@ -175,7 +176,7 @@ export function CheckIcon(): JSX.Element {
 
 /* ── Skills Hub 页面图标（Feather 线性风） ─────────────── */
 
-export function SearchIcon(): JSX.Element {
+export function SearchIcon(): React.JSX.Element {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="11" cy="11" r="8" />
@@ -184,7 +185,7 @@ export function SearchIcon(): JSX.Element {
   )
 }
 
-export function TagIcon(): JSX.Element {
+export function TagIcon(): React.JSX.Element {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
@@ -193,7 +194,7 @@ export function TagIcon(): JSX.Element {
   )
 }
 
-export function BulbIcon(): JSX.Element {
+export function BulbIcon(): React.JSX.Element {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M9 18h6" />
@@ -204,7 +205,7 @@ export function BulbIcon(): JSX.Element {
 }
 
 /** 品牌字标：侧栏 Logo 区加粗「skill」文字 SVG（无底色，currentColor = 品牌蓝）。 */
-export function HubWordmarkIcon(): JSX.Element {
+export function HubWordmarkIcon(): React.JSX.Element {
   return (
     <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true">
       <text
@@ -222,7 +223,7 @@ export function HubWordmarkIcon(): JSX.Element {
 }
 
 /** 技能字标：瓷片内的「skill」文字 SVG（替换原图标，随瓷片 currentColor 着色）。 */
-export function SkillWordmarkIcon(): JSX.Element {
+export function SkillWordmarkIcon(): React.JSX.Element {
   return (
     <svg width="34" height="15" viewBox="0 0 34 15" aria-hidden="true">
       <text

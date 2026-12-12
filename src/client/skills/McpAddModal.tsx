@@ -1,8 +1,9 @@
 /**
  * skills/McpAddModal — 粘贴添加 MCP Server（JSON / DSH 原生 YAML：校验预览 → 落盘）。
  */
+import type * as React from 'react'
 import { useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   detectMcpFormat, mcpEditFormatOptions, type McpConfigFormat, type McpFormatCapabilities,
 } from './mcp-state.js'
@@ -36,7 +37,7 @@ export function McpPasteAdd({ t, presetId, onAdded, onCancel, workspace, editSer
   editFormat?: McpConfigFormat
   /** 服务端返回的编辑能力（可切换的格式）。 */
   editCapabilities?: McpFormatCapabilities
-}): JSX.Element {
+}): React.JSX.Element {
   /** 编辑入口不再按「global=YAML / preset=JSON」推断：用服务端 format，其次看文本形态。 */
   const initialFormat: McpConfigFormat = editServer !== undefined
     ? (editFormat ?? detectMcpFormat(editText ?? ''))
@@ -270,7 +271,7 @@ export function McpAddModal({ t, open, onClose, onAdded }: {
   open: boolean
   onClose: () => void
   onAdded: (added: string[]) => void
-}): JSX.Element {
+}): React.JSX.Element {
   return (
     <Modal open={open} onClose={onClose} closeLabel={t('close')} title={t('mcpAddModalTitle')}>
       <McpPasteAdd t={t} onAdded={onAdded} onCancel={onClose} />

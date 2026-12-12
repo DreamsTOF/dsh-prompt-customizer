@@ -8,10 +8,11 @@
  * 数据全部走 /api/skill-manager、/api/skill-toggles、/api/skill-health、
  * /api/triad/mcp-* 。拆分只移动代码，未改动 DOM 结构与类名。
  */
+import type * as React from 'react'
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type FormEvent } from 'react'
 import {
   Button, IconChevronDownOutlineRegular, IconFolderOpenOutlineRegular, Modal,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { PshBody, PopoverShell, type PopoverAnchor } from '../popover-shell'
 import { PromptView } from '../prompt/PromptView'
 import { skillApi } from './api.js'
@@ -49,7 +50,7 @@ function frontmatterName(text: string): string | null {
   }
   return null
 }
-export function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter, onCardMouseLeave }: { onClose: () => void; closing?: boolean; anchor?: PopoverAnchor | null; onCardMouseEnter?: () => void; onCardMouseLeave?: () => void }): JSX.Element {
+export function SkillsPanel({ onClose, closing = false, anchor = null, onCardMouseEnter, onCardMouseLeave }: { onClose: () => void; closing?: boolean; anchor?: PopoverAnchor | null; onCardMouseEnter?: () => void; onCardMouseLeave?: () => void }): React.JSX.Element {
   ensureStyles()
   const [state, setState] = useState<PanelState>({ status: 'loading' })
   const [reload, setReload] = useState(0)

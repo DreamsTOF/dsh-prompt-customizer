@@ -4,6 +4,7 @@
  * 点击打开覆盖会话主区的面板（跟点会话一样占住主区，移动端回退底部 sheet），
  * 面板顶部 SKILL / MCP 双层顶层 tab。
  */
+import type * as React from 'react'
 import { useCallback, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
@@ -19,7 +20,7 @@ function anchorFromEvent(e: React.MouseEvent<HTMLButtonElement>): PopoverAnchor 
 }
 
 /** 技能入口：导航行 + 覆盖会话主区的面板。 */
-function SkillsEntry(): JSX.Element {
+function SkillsEntry(): React.JSX.Element {
   ensureModalAnimStyles()
   ensureShellStyles()
   const [open, setOpen] = useState(false)
@@ -60,7 +61,7 @@ function SkillsEntry(): JSX.Element {
 }
 
 /** 导航行应用：能力入口 portal 到 nav host 的 skills 槽。 */
-function SkillsNavApp(): JSX.Element | null {
+function SkillsNavApp(): React.JSX.Element | null {
   ensureNavStyles()
   return (
     <NavPortal name="skills">

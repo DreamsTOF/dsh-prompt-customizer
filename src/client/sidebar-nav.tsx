@@ -11,6 +11,7 @@
  * `data-sidebar-collapsed` 属性切换，rail 下导航行收缩为图标钮。
  */
 
+import type * as React from 'react'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { PopoverAnchor } from './popover-shell.js'
@@ -89,7 +90,7 @@ function ensureHostPlaced(): boolean {
  */
 function watchHostParent(): void {
   const parent = document.getElementById(HOST_ID)?.parentElement
-  if (parent === undefined) return
+  if (parent == null) return
   hostObserver?.disconnect()
   hostObserver = new MutationObserver(() => {
     const before = document.getElementById(HOST_ID)?.parentElement
@@ -229,7 +230,7 @@ export interface NavButtonProps {
 export function NavButton({
   icon, label, rail = false, expanded = false, ariaLabel,
   onMouseEnter, onMouseLeave, onClick,
-}: NavButtonProps): JSX.Element {
+}: NavButtonProps): React.JSX.Element {
   return (
     <button
       type="button"
@@ -250,7 +251,7 @@ export function NavButton({
 }
 
 /** 便捷组合：portal 到指定槽位（slot 未就位时不渲染）。 */
-export function NavPortal({ name, children }: { name: NavSlotName; children: ReactNode }): JSX.Element | null {
+export function NavPortal({ name, children }: { name: NavSlotName; children: ReactNode }): React.JSX.Element | null {
   const slot = useNavSlot(name)
   if (slot === null) return null
   return createPortal(children, slot)

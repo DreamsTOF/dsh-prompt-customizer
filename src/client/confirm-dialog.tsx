@@ -18,9 +18,10 @@
  * 样式独立注入（STYLE_ID 幂等），类名前缀 mcd-，不依赖 popover-shell 内部类。
  */
 
+import type * as React from 'react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   ensureModalAnimStyles,
   modalAnimClass,
@@ -101,7 +102,7 @@ export interface ConfirmDialogProps {
  */
 export function ConfirmDialog({
   open, title, message, confirmLabel, cancelLabel, danger = false, onConfirm, onClose,
-}: ConfirmDialogProps): JSX.Element | null {
+}: ConfirmDialogProps): React.JSX.Element | null {
   ensureModalAnimStyles()
   ensureDialogStyles()
   const { closing, requestClose } = useModalClose(open, onClose)
