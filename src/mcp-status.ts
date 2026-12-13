@@ -132,7 +132,8 @@ async function collectMcpStatus(ctx: PluginContext): Promise<Record<string, unkn
     ...ledgerServerNamesOf(),
   ]
   rememberServerNames(candidates)
-  for (const schema of ctx.tools.schemas()) {
+  const toolList = typeof (ctx.tools as any).getAll === 'function' ? (ctx.tools as any).getAll() : (ctx.tools as any).schemas()
+  for (const schema of toolList) {
     if (typeof schema.name !== 'string' || !schema.name.startsWith('mcp__')) continue
     const serverName = serverOfToolName(schema.name, candidates)
     if (serverName === undefined) continue

@@ -765,14 +765,40 @@ export function apply(ctx, entry = {}) {
     // 捕获版会让整组路由永久 503）；宿主自带路由（open-in-app 等）同款懒读。
     const unauthenticated = (req, res) => {
       const connection = ctx.get('connection')
-      if (typeof connection?.requestRejection !== 'function') {
+      if (connection === undefined) {
         writeJson(res, 503, { ok: false, error: 'connection service unavailable: prompt-customizer routes refuse to serve unauthenticated' })
         return true
       }
-      const rejection = connection.requestRejection(req)
-      if (rejection === undefined) return false
-      res.writeHead(rejection, { 'content-type': 'text/plain; charset=utf-8' })
-      res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
+      if (typeof connection?.admit === 'function') {
+        try {
+          const admission = connection.admit({ headers: req.headers ?? {}, method: req.method, url: req.url, socket: req.socket ? { destroyed: Boolean(req.socket.destroyed) } : undefined })
+          if (admission && admission.peer) return false
+        } catch { /* fall through to the fence */ }
+      } else if (typeof connection?.requestRejection === 'function') {
+        const rejection = connection.requestRejection(req)
+        if (rejection === undefined) return false
+        res.writeHead(rejection, { 'content-type': 'text/plain; charset=utf-8' })
+        res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
+        return true
+      } else {
+        writeJson(res, 503, { ok: false, error: 'connection service unavailable: prompt-customizer routes refuse to serve unauthenticated' })
+        return true
+      }
+      // Host/Origin fence (DNS-rebinding + cross-site defense) for loopback routes.
+      const headers = req.headers ?? {}
+      const hostRaw = String(headers.host ?? '').toLowerCase()
+      const host = hostRaw.startsWith('[') ? hostRaw.slice(1, hostRaw.indexOf(']')) : hostRaw.split(':')[0]
+      const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1'
+      const remote = String(req.socket?.remoteAddress ?? '').toLowerCase()
+      const remoteLoop = remote === '::1' || remote === '::ffff:127.0.0.1' || remote.startsWith('127.')
+      const site = String(headers['sec-fetch-site'] ?? '').toLowerCase()
+      const origin = headers.origin
+      let sameOrigin = true
+      if (typeof origin === 'string' && origin !== 'null') {
+        try { sameOrigin = new URL(origin).hostname.toLowerCase() === host } catch { sameOrigin = false }
+      }
+      if (loopback && remoteLoop && site !== 'cross-site' && sameOrigin) return false
+      writeJson(res, 403, { ok: false, error: 'forbidden' })
       return true
     }
     /** 与 webserver.register 同形，统一在 handler 前挂信任闸（注册顺序与 disposer 不变）。 */
@@ -1513,7 +1539,7 @@ function toolDefsOf(ctx, scopeKey, mergeGlobal = false) {
     const scopes = scopeKey === undefined ? [undefined] : [scopeKey, undefined]
     for (const scope of scopes) {
       let defs = []
-      try { defs = ctx.tools.definitions(scope) ?? [] } catch { defs = [] }
+      try { defs = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.definitions?.(scope) ?? ctx.tools.schemas?.(scope)) ?? [] } catch { defs = [] }
       if (Array.isArray(defs) && defs.length > 0) return mapOf(defs)
     }
     return null
@@ -1521,7 +1547,7 @@ function toolDefsOf(ctx, scopeKey, mergeGlobal = false) {
   const map = new Map()
   const absorb = (scope, override) => {
     let defs = []
-    try { defs = ctx.tools.definitions(scope) ?? [] } catch { defs = [] }
+    try { defs = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.definitions?.(scope) ?? ctx.tools.schemas?.(scope)) ?? [] } catch { defs = [] }
     for (const def of Array.isArray(defs) ? defs : []) {
       if (def?.name === undefined) continue
       const name = String(def.name)
@@ -2336,7 +2362,7 @@ async function buildSessionPreview(ctx, rawConfig, presetScopeKey, live, status,
     extraTools: finalTools,
   })
   const promptSectionsByName = new Map(union.rows.map((tool) => [tool.name, tool.promptSections]))
-  // 0.2.2 的 PromptPresentation 没有 tools：真实可见集来自 ctx.tools.schemas(scope)，
+  // 0.2.2 的 PromptPresentation 没有 tools：真实可见集来自 ctx.tools.getAll(scope)，
   // 没有 tools 服务（测试 / 旧宿主）时才回落到装配结果 / base 视图。
   const visibleTools = toolSchemasOf(ctx, agent)
   const actualTools = (visibleTools.length > 0
@@ -2406,7 +2432,7 @@ function registryToolNames(ctx, scopeKey) {
     const byName = new Map()
     for (const scope of [scopeKey, undefined]) {
       let schemas = []
-      try { schemas = ctx.tools.schemas(scope) ?? [] } catch { schemas = [] }
+      try { schemas = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.schemas?.(scope) ?? ctx.tools.definitions?.(scope)) ?? [] } catch { schemas = [] }
       for (const tool of schemas) if (tool.name) byName.set(tool.name, tool)
       if (byName.size > 0) break
     }

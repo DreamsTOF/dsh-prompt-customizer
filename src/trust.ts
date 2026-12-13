@@ -18,6 +18,8 @@ interface ConnectionTrustRequestLike {
 
 interface ConnectionHandleLike {
   requestRejection?: (request: ConnectionTrustRequestLike) => number | undefined
+  /** 0.3.0 admission contract: a peer, or the status refusing the request. */
+  admit?: (request: ConnectionTrustRequestLike) => { peer?: unknown; rejection?: 401 | 403 | 503 } | undefined
 }
 
 /** 路由准入结果：`ok` 之外的状态码与错误码由调用方写进响应。 */
@@ -70,11 +72,40 @@ export function loopbackAllowed(req: {
  * @param req - node:http 请求（至少带 headers；回环兜底还需要 socket）。
  * @returns `{ ok: true }` 或拒绝状态码。
  */
+export function fenceAllows(req: {
+  headers?: Record<string, string | string[] | undefined>
+  socket?: { remoteAddress?: string }
+}): boolean {
+  if (!isLoopbackAddress(req?.socket?.remoteAddress)) return false
+  const headers = req?.headers ?? {}
+  const host = hostNameOf(headers.host)
+  if (host !== 'localhost' && host !== '127.0.0.1' && host !== '::1') return false
+  if (String(headers['sec-fetch-site'] ?? '').toLowerCase() === 'cross-site') return false
+  const origin = headers.origin
+  if (typeof origin === 'string' && origin !== 'null') {
+    try {
+      if (new URL(origin).hostname.toLowerCase() !== host) return false
+    } catch { return false }
+  }
+  return true
+}
+
 export function requireTrustedRequest(
   ctx: unknown,
   req: Pick<IncomingMessage, 'headers'> & { socket?: { remoteAddress?: string } },
 ): TrustResult {
   const connection = optionalService<ConnectionHandleLike>(ctx, 'connection')
+  if (typeof connection?.admit === 'function') {
+    try {
+      const admission = connection.admit({
+        headers: (req?.headers ?? {}) as Record<string, string | string[] | undefined>,
+      })
+      if (admission?.peer !== undefined) return { ok: true }
+      // 0.3.0 admission can refuse when the profile registers no auth provider;
+      // fall through to the Host/Origin fence so a same-origin loopback request works.
+    } catch { /* fall through to the fence */ }
+  }
+  if (fenceAllows(req)) return { ok: true }
   if (typeof connection?.requestRejection === 'function') {
     try {
       const rejection = connection.requestRejection({
