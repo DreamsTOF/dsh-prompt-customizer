@@ -419,7 +419,18 @@ export async function workspaceRoots(ctx: PluginContext): Promise<string[]> {
   if (typeof registry?.list === 'function') {
     try {
       for (const workspace of registry.list()) {
-        const path = workspace?.path ?? workspace?.root
+        let path = workspace?.path ?? workspace?.root
+        // DSH 0.4 moved the directory off `Workspace.path` into the workspace's
+        // default environment (`workspaceRegistry.environments.mainDirectory`).
+        if ((typeof path !== 'string' || path.trim() === '')
+          && typeof registry?.environments?.mainDirectory === 'function'
+          && workspace?.defaultEnvironmentId !== undefined) {
+          try {
+            path = registry.environments.mainDirectory(workspace.defaultEnvironmentId)
+          } catch {
+            path = undefined
+          }
+        }
         if (typeof path === 'string' && path.trim() !== '') push(path)
       }
     } catch {

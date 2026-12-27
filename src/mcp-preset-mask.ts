@@ -34,6 +34,7 @@ import { writeJsonResponse } from './mcp-recommended.ts'
 import { listPresetServers } from './mcp-presets.ts'
 import { optionalService } from './context-utils.ts'
 import { rejectUntrusted, requireTrustedRequest } from './trust.ts'
+import { toolDefinitionsAt } from '../vendor/prompt-customizer/tools-compat.js'
 import {
   computeDenyNames,
   isPresetId,
@@ -161,7 +162,7 @@ async function installAgent(ctx: PluginContext, state: InstallerState, agent: Ag
   if (state.stopped || state.versions.get(agent) !== version) return
 
   const tools = agent.ctx.get?.('tools')
-  const schemas: unknown = tools?.schemas?.() ?? []
+  const schemas: unknown = toolDefinitionsAt(agent.ctx, agent)
   const globalNames = (Array.isArray(schemas) ? schemas : [])
     .map((schema: any) => (typeof schema?.name === 'string' ? schema.name : ''))
     .filter((name: string) => name !== '')

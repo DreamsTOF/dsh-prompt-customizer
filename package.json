@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-customizer",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "description": "DeepSeek Harness 能力台：提示词定制（按名称屏蔽 / 替换 / 注入 / 排序，按会话阶段与 agent 预设分层）+ 技能集合管理（导入 / 分组 / 全局+预设开关）+ MCP Server 接入（全局经官方 mcp-manager、预设专属行、分层遮蔽与工具级启停）。3.0 起技能与 MCP 只保留全局+预设两层，移除工作区级与会话级。纯插件注入，不动官方源码。",
   "keywords": [
     "dsh",
@@ -56,6 +56,7 @@
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-primitives",
         "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-input-trigger",
         "@deepseek-ai/dsh-client-ui-input-trigger",
         "@deepseek-ai/dsh-client-ui-tool"
       ]
@@ -70,12 +71,12 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": ">=0.3.0-alpha.1 <0.4.0-0"
+    "dsh": "^0.4.0-rc.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0-alpha.4",
-    "@deepseek-ai/dsh-client-locale": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-settings": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-locale": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "^0.4.0-rc.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

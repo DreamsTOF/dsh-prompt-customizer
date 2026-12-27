@@ -21,6 +21,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import { writeJsonResponse } from './mcp-recommended.ts'
+import { toolDefinitionsAt } from '../vendor/prompt-customizer/tools-compat.js'
 import { maskInstallReport } from './mcp-preset-mask.ts'
 import { collectPresetServers, presetRowOf, writePresetPlugins } from './mcp-presets.ts'
 import { parseMcpPaste, pasteFieldsOf, rowsToMcpServersYaml, MCP_CLIENT_NAME, type McpRowConfig } from './mcp-paste.ts'
@@ -102,7 +103,7 @@ function collectPresetTools(ctx: PluginContext): Map<string, Array<{ name: strin
     let presetId: unknown
     try { presetId = presets?.composedPreset?.((agent as { ctx?: unknown }).ctx) } catch { presetId = undefined }
     if (typeof presetId !== 'string' || presetId === '') continue
-    const schemas: unknown = (agent as { ctx?: { get?: (name: string) => any } }).ctx?.get?.('tools')?.schemas?.() ?? []
+    const schemas: unknown = toolDefinitionsAt((agent as { ctx?: unknown }).ctx, agent)
     const seen = new Set(out.get(presetId)?.map((tool) => tool.name) ?? [])
     const merged = out.get(presetId) ?? []
     for (const schema of Array.isArray(schemas) ? schemas : []) {
@@ -132,7 +133,7 @@ async function collectMcpStatus(ctx: PluginContext): Promise<Record<string, unkn
     ...ledgerServerNamesOf(),
   ]
   rememberServerNames(candidates)
-  const toolList = typeof (ctx.tools as any).getAll === 'function' ? (ctx.tools as any).getAll() : (ctx.tools as any).schemas()
+  const toolList: unknown = toolDefinitionsAt(ctx)
   for (const schema of toolList) {
     if (typeof schema.name !== 'string' || !schema.name.startsWith('mcp__')) continue
     const serverName = serverOfToolName(schema.name, candidates)

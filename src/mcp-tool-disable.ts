@@ -56,6 +56,7 @@
  * 内存索引是装配过滤的唯一数据源（同步读、零 IO），随写入刷新。
  */
 import { readPluginDoc, writePluginDoc } from '../vendor/prompt-customizer/db.js'
+import { toolDefinitionsAt } from '../vendor/prompt-customizer/tools-compat.js'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import { writeJsonResponse } from './mcp-recommended.ts'
@@ -521,7 +522,7 @@ function installAssembleFilter(ctx: PluginContext): void {
 
 /** 该 server 当前已注册的工具全名（全局视图）。 */
 function registeredToolsOf(ctx: PluginContext, serverName: string): string[] {
-  const schemas: unknown = ctx.tools?.schemas?.() ?? []
+  const schemas: unknown = toolDefinitionsAt(ctx)
   if (!Array.isArray(schemas)) return []
   return schemas
     .map((schema: any) => (typeof schema?.name === 'string' ? schema.name : ''))
@@ -543,7 +544,7 @@ function scopedToolsOf(ctx: PluginContext, presetId: string, serverName: string)
       agentPreset = undefined
     }
     if (agentPreset !== presetId) continue
-    const schemas: unknown = (agent as { ctx?: { get?: (name: string) => any } }).ctx?.get?.('tools')?.schemas?.() ?? []
+    const schemas: unknown = toolDefinitionsAt((agent as { ctx?: unknown }).ctx, agent)
     for (const schema of Array.isArray(schemas) ? schemas : []) {
       const name = typeof (schema as { name?: unknown })?.name === 'string' ? (schema as { name: string }).name : ''
       if (name !== '' && toolBelongsToServer(name, serverName)) names.add(name)

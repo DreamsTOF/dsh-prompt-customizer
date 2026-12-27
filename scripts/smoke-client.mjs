@@ -25,7 +25,7 @@ const ROOT = resolve(HERE, '..')
 const CLIENT = resolve(ROOT, 'client/client.js')
 
 /** The one DSH client module the bundle requires at runtime. */
-const PRIMITIVES = '@deepseek-ai/dsh-client-ui-primitives'
+const PRIMITIVES = '@deepseek-ai/dsh-client-ui-primitives/client'
 /** Bare name + scope, for filesystem joins (`PRIMITIVES` keeps the specifier). */
 const PRIMITIVES_NAME = 'dsh-client-ui-primitives'
 const SCOPE = '@deepseek-ai'
@@ -49,6 +49,11 @@ function nativePrefix(entry) {
 function primitivesCandidates() {
   const home = process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '', '.dsh')
   const candidates = []
+  // The running installation anchor is authoritative when it is set (and is
+  // ASAR-aware under Electron's Node runtime).
+  if (process.env.DSH_INSTALL_DIR) {
+    candidates.push(join(dirname(process.env.DSH_INSTALL_DIR), PRIMITIVES_NAME))
+  }
   /**
    * One install root: the globally installed `dsh` CLI keeps its DSH packages
    * (client ones included) in its own nested `node_modules`, so probe there
@@ -71,14 +76,16 @@ function primitivesCandidates() {
 /** Locate the installed primitives package, or undefined when absent. */
 function findPrimitives() {
   for (const dir of primitivesCandidates()) {
-    if (existsSync(join(dir, 'package.json')) && existsSync(join(dir, 'lib', 'index.js'))) return dir
+    if (existsSync(join(dir, 'package.json'))
+      && (existsSync(join(dir, 'lib', 'client.js')) || existsSync(join(dir, 'lib', 'index.js')))) return dir
   }
   return undefined
 }
 
-/** Exported names of the installed primitives build (`export { ... }` block). */
+/** Exported names of the installed primitives build (ESM or client loader bundle). */
 function exportedNamesOf(dir) {
-  const code = readFileSync(join(dir, 'lib', 'index.js'), 'utf8')
+  const clientFile = join(dir, 'lib', 'client.js')
+  const code = readFileSync(existsSync(clientFile) ? clientFile : join(dir, 'lib', 'index.js'), 'utf8')
   const names = new Set()
   for (const block of code.matchAll(/export\s*\{([^}]*)\}/g)) {
     for (const part of block[1].split(',')) {
@@ -86,6 +93,7 @@ function exportedNamesOf(dir) {
       if (clean !== undefined && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(clean)) names.add(clean)
     }
   }
+  for (const hit of code.matchAll(/\bexports\.([A-Za-z_$][A-Za-z0-9_$]*)\s*=/g)) names.add(hit[1])
   return names
 }
 
@@ -212,6 +220,10 @@ const REACT_OVERRIDES = {
 }
 
 /** Everything the bundle may ask the platform for. */
+const primitivesStub = new Proxy({}, {
+  get: (_t, prop) => (typeof prop === 'string' ? stubComponent(prop) : undefined),
+  has: () => true,
+})
 const MODULES = {
   'react': new Proxy(REACT_OVERRIDES, {
     // Known export → the real override; anything else (icon sets, future
@@ -233,10 +245,8 @@ const MODULES = {
   // A stub component for any member: the export check above compares the
   // bundle's static reads with the installed build, so a rename is reported
   // there rather than turning into a confusing throw inside apply().
-  '@deepseek-ai/dsh-client-ui-primitives': new Proxy({}, {
-    get: (_t, prop) => (typeof prop === 'string' ? stubComponent(prop) : undefined),
-    has: () => true,
-  }),
+  '@deepseek-ai/dsh-client-ui-primitives': primitivesStub,
+  '@deepseek-ai/dsh-client-ui-primitives/client': primitivesStub,
 }
 
 // ── capture the loader registration ──────────────────────────────────────
