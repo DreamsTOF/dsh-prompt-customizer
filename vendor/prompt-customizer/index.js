@@ -44,6 +44,7 @@ import { createConfigStore } from './store.js'
 import { openDb, allDocs, replaceAllDocs, setDoc } from './db.js'
 import { createPhaseToolVisibility } from './tool-visibility.js'
 import { promptSectionNamesForTool, toolsForPromptSection } from './tool-prompt-map.js'
+import { toolListOf, toolDefListOf, hasToolDefinitionLayer } from './tool-source.js'
 
 export const name = 'prompt-customizer'
 // settings 仍被注入：只读 documentPath 做一次性旧版迁移。cordis 对未在
@@ -264,7 +265,7 @@ function sourceForEntry(ctx, value, { table, role, presetId, agent, scopeKey, pr
 /** 某 scope 的可见工具名集合（没有 tools 服务时为空）。 */
 function toolNamesAt(ctx, scope) {
   try {
-    const schemas = ctx?.tools?.schemas?.(scope) ?? []
+    const schemas = toolListOf(ctx?.tools, scope)
     return new Set((Array.isArray(schemas) ? schemas : []).map((tool) => String(tool?.name ?? '')).filter((name) => name !== ''))
   } catch {
     return new Set()
@@ -278,7 +279,7 @@ function sourceForTool(ctx, name, { role, presetId, agent, presetScopeKey }) {
   const presetNames = presetScopeKey === undefined ? new Set() : toolNamesAt(ctx, presetScopeKey)
   const presetOnlyNames = new Set([...presetNames].filter((item) => !globalNames.has(item)))
   const agentNames = toolNamesAt(ctx, agent)
-  const hasDefinitionLayer = typeof ctx?.tools?.definitions === 'function'
+  const hasDefinitionLayer = hasToolDefinitionLayer(ctx?.tools)
   if (!hasDefinitionLayer) {
     // 简易宿主 / 测试没有 definitions 层信息：预设 scope 的成员按预设来源处理。
     const sameSets = presetNames.size === globalNames.size && [...presetNames].every((item) => globalNames.has(item))
@@ -1375,7 +1376,7 @@ function toolSchemasOf(ctx, scopeKey, mergeGlobal = false) {
     const scopes = scopeKey === undefined ? [undefined] : [scopeKey, undefined]
     for (const scope of scopes) {
       try {
-        const schemas = ctx.tools?.schemas?.(scope) ?? []
+        const schemas = toolListOf(ctx.tools, scope)
         if (Array.isArray(schemas) && schemas.length > 0) return schemas
       } catch { /* 未就绪 */ }
     }
@@ -1391,8 +1392,8 @@ function toolSchemasOf(ctx, scopeKey, mergeGlobal = false) {
       order.push(name)
     }
   }
-  if (scopeKey !== undefined) { try { absorb(ctx.tools?.schemas?.(scopeKey)) } catch { /* 未就绪 */ } }
-  try { absorb(ctx.tools?.schemas?.(undefined)) } catch { /* 未就绪 */ }
+  if (scopeKey !== undefined) absorb(toolListOf(ctx.tools, scopeKey))
+  absorb(toolListOf(ctx.tools, undefined))
   return order.map((name) => byName.get(name))
 }
 
@@ -1529,7 +1530,7 @@ async function ownMaskedToolNames(toolMask, presetId, names, cwd) {
  * 为「同名即同一工具」。
  */
 function toolDefsOf(ctx, scopeKey, mergeGlobal = false) {
-  if (typeof ctx.tools?.definitions !== 'function') return null
+  if (!hasToolDefinitionLayer(ctx.tools)) return null
   const mapOf = (defs) => {
     const map = new Map()
     for (const def of Array.isArray(defs) ? defs : []) if (def?.name !== undefined) map.set(String(def.name), def)
@@ -1539,7 +1540,7 @@ function toolDefsOf(ctx, scopeKey, mergeGlobal = false) {
     const scopes = scopeKey === undefined ? [undefined] : [scopeKey, undefined]
     for (const scope of scopes) {
       let defs = []
-      try { defs = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.definitions?.(scope) ?? ctx.tools.schemas?.(scope)) ?? [] } catch { defs = [] }
+      defs = toolDefListOf(ctx.tools, scope)
       if (Array.isArray(defs) && defs.length > 0) return mapOf(defs)
     }
     return null
@@ -1547,7 +1548,7 @@ function toolDefsOf(ctx, scopeKey, mergeGlobal = false) {
   const map = new Map()
   const absorb = (scope, override) => {
     let defs = []
-    try { defs = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.definitions?.(scope) ?? ctx.tools.schemas?.(scope)) ?? [] } catch { defs = [] }
+    defs = toolDefListOf(ctx.tools, scope)
     for (const def of Array.isArray(defs) ? defs : []) {
       if (def?.name === undefined) continue
       const name = String(def.name)
@@ -2432,7 +2433,7 @@ function registryToolNames(ctx, scopeKey) {
     const byName = new Map()
     for (const scope of [scopeKey, undefined]) {
       let schemas = []
-      try { schemas = (typeof ctx.tools.getAll === 'function' ? ctx.tools.getAll(scope) : ctx.tools.schemas?.(scope) ?? ctx.tools.definitions?.(scope)) ?? [] } catch { schemas = [] }
+      schemas = toolListOf(ctx.tools, scope)
       for (const tool of schemas) if (tool.name) byName.set(tool.name, tool)
       if (byName.size > 0) break
     }

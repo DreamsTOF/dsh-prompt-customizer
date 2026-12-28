@@ -419,7 +419,12 @@ export async function workspaceRoots(ctx: PluginContext): Promise<string[]> {
   if (typeof registry?.list === 'function') {
     try {
       for (const workspace of registry.list()) {
-        const path = workspace?.path ?? workspace?.root
+        let path = workspace?.path ?? workspace?.root
+        if ((typeof path !== 'string' || path.trim() === '')
+          && typeof workspace?.defaultEnvironmentId === 'string'
+          && typeof registry?.environments?.mainDirectory === 'function') {
+          try { path = registry.environments.mainDirectory(workspace.defaultEnvironmentId) } catch { path = undefined }
+        }
         if (typeof path === 'string' && path.trim() !== '') push(path)
       }
     } catch {

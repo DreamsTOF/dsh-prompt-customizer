@@ -49,6 +49,7 @@ import {
   rememberPresetOwnServers,
   restrictableToolDeny,
 } from './mcp-tool-disable.ts'
+import { toolListOf } from '../vendor/prompt-customizer/tool-source.js'
 
 const ROUTE_PREFIX = '/api/triad/mcp-masks'
 const MAX_BODY_BYTES = 64 * 1024
@@ -160,8 +161,8 @@ async function installAgent(ctx: PluginContext, state: InstallerState, agent: Ag
   rememberPresetOwnServers(presetId, own)
   if (state.stopped || state.versions.get(agent) !== version) return
 
-  const tools = agent.ctx.get?.('tools')
-  const schemas: unknown = tools?.schemas?.() ?? []
+  const tools = agent.ctx.get?.('tools') ?? ctx.tools
+  const schemas: unknown = toolListOf(tools, agent)
   const globalNames = (Array.isArray(schemas) ? schemas : [])
     .map((schema: any) => (typeof schema?.name === 'string' ? schema.name : ''))
     .filter((name: string) => name !== '')

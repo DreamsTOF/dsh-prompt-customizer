@@ -66,6 +66,7 @@ import { presetOfScope } from './scope-context.ts'
 import { rejectUntrusted, requireTrustedRequest } from './trust.ts'
 import { optionalService } from './context-utils.ts'
 
+import { toolListOf } from '../vendor/prompt-customizer/tool-source.js'
 
 const ROUTE_PREFIX = '/api/triad/mcp-tools'
 const MCP_PREFIX = 'mcp__'
@@ -521,7 +522,7 @@ function installAssembleFilter(ctx: PluginContext): void {
 
 /** 该 server 当前已注册的工具全名（全局视图）。 */
 function registeredToolsOf(ctx: PluginContext, serverName: string): string[] {
-  const schemas: unknown = ctx.tools?.schemas?.() ?? []
+  const schemas: unknown = toolListOf(ctx.tools, undefined)
   if (!Array.isArray(schemas)) return []
   return schemas
     .map((schema: any) => (typeof schema?.name === 'string' ? schema.name : ''))
@@ -543,7 +544,8 @@ function scopedToolsOf(ctx: PluginContext, presetId: string, serverName: string)
       agentPreset = undefined
     }
     if (agentPreset !== presetId) continue
-    const schemas: unknown = (agent as { ctx?: { get?: (name: string) => any } }).ctx?.get?.('tools')?.schemas?.() ?? []
+    const agentTools = (agent as { ctx?: { get?: (name: string) => any } }).ctx?.get?.('tools') ?? ctx.tools
+    const schemas: unknown = toolListOf(agentTools, agent)
     for (const schema of Array.isArray(schemas) ? schemas : []) {
       const name = typeof (schema as { name?: unknown })?.name === 'string' ? (schema as { name: string }).name : ''
       if (name !== '' && toolBelongsToServer(name, serverName)) names.add(name)

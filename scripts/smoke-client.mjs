@@ -102,7 +102,7 @@ function bundlePrimitivesMembers(file) {
   const code = readFileSync(file, 'utf8')
   const members = new Set()
   const spec = PRIMITIVES.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')
-  for (const binding of code.matchAll(new RegExp(`(?:var|const|let)\\s+([A-Za-z0-9_$]+)\\s*=\\s*require\\("${spec}"\\)`, 'g'))) {
+  for (const binding of code.matchAll(new RegExp(`(?:var|const|let)\\s+([A-Za-z0-9_$]+)\\s*=\\s*require\\("${spec}(?:\\/client)?"\\)`, 'g'))) {
     const name = binding[1]
     for (const hit of code.matchAll(new RegExp(`${name}\\.([A-Za-z_$][A-Za-z0-9_$]*)`, 'g'))) members.add(hit[1])
   }
@@ -234,6 +234,10 @@ const MODULES = {
   // bundle's static reads with the installed build, so a rename is reported
   // there rather than turning into a confusing throw inside apply().
   '@deepseek-ai/dsh-client-ui-primitives': new Proxy({}, {
+    get: (_t, prop) => (typeof prop === 'string' ? stubComponent(prop) : undefined),
+    has: () => true,
+  }),
+  '@deepseek-ai/dsh-client-ui-primitives/client': new Proxy({}, {
     get: (_t, prop) => (typeof prop === 'string' ? stubComponent(prop) : undefined),
     has: () => true,
   }),

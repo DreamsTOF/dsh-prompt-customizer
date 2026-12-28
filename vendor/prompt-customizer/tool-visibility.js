@@ -15,6 +15,7 @@
 
 import { effectiveConfig, pickToolsFilter } from './effective.js'
 import { normalizeEntry } from './model.js'
+import { toolListOf } from './tool-source.js'
 
 /** 会改变阶段、或需要重新读取配置的会话事件。 */
 const RELEVANT_EVENTS = new Set([
@@ -48,8 +49,8 @@ function rememberToolNames(ctx, agent) {
     knownToolNames.set(agent, names)
   }
   try {
-    const service = ctx.get?.('tools')
-    const schemas = service?.schemas?.(agent) ?? agent?.ctx?.tools?.schemas?.(agent) ?? []
+    const service = ctx.get?.('tools') ?? agent?.ctx?.get?.('tools')
+    const schemas = toolListOf(service ?? agent?.ctx?.tools, agent)
     for (const tool of Array.isArray(schemas) ? schemas : []) {
       if (typeof tool?.name === 'string' && tool.name !== '') names.add(tool.name)
     }
@@ -114,7 +115,7 @@ export function createPhaseToolVisibility({ ctx, readConfig, phaseOf, presetOf }
 
   const sync = (agent) => {
     if (stopped || agent === null || typeof agent !== 'object') return
-    const tools = agent.ctx?.tools ?? agent.ctx?.get?.('tools')
+    const tools = agent.ctx?.get?.('tools') ?? agent.ctx?.tools
     if (typeof tools?.restrict !== 'function') return
     let deny
     try {
